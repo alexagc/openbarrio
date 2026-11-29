@@ -5,6 +5,26 @@ All notable changes to the **OpenBarrio** platform are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.0] - 2026-11-29 ("Sostenibilidad y transparencia")
+
+### Added
+- **Client-Side Nota Simple PDF Analyzer (`@openbarrio/core`, `apps/web`)**:
+  - Defined TypeBox contracts and deterministic pure parser/cross-check logic (`packages/core/src/types/nota-simple.ts`: `parseNotaSimpleText()`, `crossCheckNotaSimpleWithCatastro()`) returning explicit unextracted `null` fields without ever fabricating missing registry values.
+  - Added lazy-loaded in-browser PDF text extractor (`apps/web/src/services/nota-simple-pdf.ts` using dynamic `import('pdfjs-dist/legacy/build/pdf.mjs')`), standalone `/analizar-nota-simple` view (`NotaSimpleAnalyzerView.tsx`), reusable `NotaSimpleCard.tsx`, and collapsible cross-check panel in `AuditDossier.tsx`.
+  - Highlighted encumbrances (`mortgage`, `embargo`, `easement`, `usufruct`, `tax_affection`, `resolutory_condition`), surface discrepancies `>15%` against Catastro, scanned-PDF warnings, mandatory 5-language non-legal-advice disclaimers, and strict zero-network-transmission verification (`apps/web/tests/nota-simple.test.tsx`).
+- **Lazy DuckDB-WASM & Browser-to-R2 Parquet Open Data Explorer (`@openbarrio/core`, `packages/etl`, `apps/api`, `apps/web`)**:
+  - Added ZSTD Parquet exporter (`packages/etl/src/export_open_data_parquet.py`) generating `municipalities_summary.parquet`, per-province `province_<code >.parquet` partitions, and `parquet_manifest.json` with per-column `source`, `sourceDate`, `license`, and `sha256`, plus optional `export_parquet` / `sync_parquet_r2` dispatch triggers in `.github/workflows/data-pipeline.yml`.
+  - Extended `apps/api/src/routes/tiles.routes.ts` with local dev `.parquet` RFC 7233 HTTP Range `206` support (`application/vnd.apache.parquet`) while preserving strict path-traversal rejection (`RFC 7807`).
+  - Implemented strictly lazy single-threaded DuckDB-WASM client (`apps/web/src/services/duckdb-client.ts`, zero COOP/COEP headers required) reading directly browser-to-R2 via `VITE_DATA_URL` / `VITE_TILES_URL`, paired with 5-language `/datos-abiertos` (`OpenDataExplorerView.tsx`) supporting CSV, JSON, and direct Parquet downloads with explicit source and date provenance.
+  - Measured and documented production Vite bundle weights in `docs/performance-v1.6.0.md` (`0 KB` of `pdfjs-dist` or `@duckdb/duckdb-wasm` in initial entry chunks; `duckdb-eh.wasm` externalized via `VITE_DUCKDB_BASE_URL` / jsDelivr below Cloudflare Pages' 25 MiB asset limit).
+- **Dedicated `/transparencia` View, Funding & Governance (`@openbarrio/core`, `apps/web`, `.github`, `docs`)**:
+  - Added `TransparencyConfigSchema` and placeholder-safe `parseTransparencyConfig()` (`packages/core/src/types/transparency.ts`) without fabricated infrastructure cost figures.
+  - Shipped dedicated 5-language `/transparencia` (`PublicTransparencyView.tsx`, cleanly separated from `/fuentes-oficiales`) presenting the strict algorithmic neutrality pledge, configurable infrastructure costs, privacy/local-processing summary, methodology/open-data links, and funding channel placeholders.
+  - Added `.github/FUNDING.yml` (commented GitHub Sponsors & Open Collective placeholders), `CONTRIBUTING.md`, `GOVERNANCE.md`, and generic grant documentation in `docs/funding/open-data-grant-template.md` and `docs/funding/requirements-checklist.md`.
+
+### Changed
+- **Monorepo Release Elevation**: Elevated all workspace manifests, OpenAPI metadata, UI version labels, PWA Service Worker `APP_VERSION` (`ob-shell-v1.6.0`), Chrome Extension MV3 `manifest.json`, `BUNDLED_PORTAL_SELECTORS`, and store bundle `apps/extension/openbarrio-extension-v1.6.0.zip` (`77.78 KB`) to `1.6.0`. Verification suite passes with **752/752 tests** across **106 test files** and **0 ESLint warnings** inside Docker Desktop.
+
 ## [1.5.0] - 2026-11-19 ("Decisión in situ")
 
 ### Added

@@ -1,7 +1,7 @@
 # OpenBarrio 🏘️🇪🇸
 
 [![CI Pipeline](https://github.com/alexcg1/openbarrio/actions/workflows/ci.yml/badge.svg)](https://github.com/alexcg1/openbarrio/actions/workflows/ci.yml)
-[![Version: v1.5.0](https://img.shields.io/badge/Version-v1.5.0-blue.svg)](CHANGELOG.md)
+[![Version: v1.6.0](https://img.shields.io/badge/Version-v1.6.0-blue.svg)](CHANGELOG.md)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Runtime: Node.js 22 LTS](https://img.shields.io/badge/Runtime-Node.js_22_LTS-green.svg)](https://nodejs.org/)
 [![Monorepo: pnpm](https://img.shields.io/badge/Monorepo-pnpm_workspaces-orange.svg)](https://pnpm.io/)
@@ -51,8 +51,13 @@ flowchart TD
 
 ## ✨ Key Platform Features
 
+### 0a. Sustainability, Client-Side Processing & Open Transparency (v1.6.0)
+* **100% Local Nota Simple PDF Analyzer (`/analizar-nota-simple` & Dossier):** Lazy-loaded `pdfjs-dist` parses registry PDFs exclusively inside browser RAM (zero server transmission, logs, or analytics), cross-checks registered surface and cadastral reference with Catastro, highlights encumbrances, and displays 5-language non-legal-advice disclaimers.
+* **Lazy DuckDB-WASM & Open Data Explorer (`/datos-abiertos`):** On-demand single-threaded DuckDB-WASM queries ZSTD-compressed municipal Parquet partitions directly browser-to-R2 via HTTP Range (`0 KB` initial bundle / CWV impact), with CSV, JSON, and Parquet exports carrying per-column source and date provenance.
+* **Public Transparency & Open Governance (`/transparencia`):** Dedicated 5-language view publishing configurable infrastructure cost placeholders, strict algorithmic neutrality policy, links to `/privacidad` and `/metodologia`, alongside `CONTRIBUTING.md`, `GOVERNANCE.md`, `.github/FUNDING.yml`, and generic grant templates in `docs/funding/`.
+
 ### 0. On-Site Decision Platform: Visit Mode PWA, Checklist, Profiles, GTFS Transit & Broadband (v1.5.0)
-* **Offline Visit Mode PWA & Saved Dossiers:** Installable PWA (`manifest.webmanifest`, minimal `sw.js` `ob-shell-v1.5.0` with manual update toast) and IndexedDB dossier storage (`max 10` LRU) allowing offline on-site property visits with zero network calls and cleanly disabled certified PDF export offline.
+* **Offline Visit Mode PWA & Saved Dossiers:** Installable PWA (`manifest.webmanifest`, minimal `sw.js` `ob-shell-v1.6.0` with manual update toast) and IndexedDB dossier storage (`max 10` LRU) allowing offline on-site property visits with zero network calls and cleanly disabled certified PDF export offline.
 * **Deterministic Visit Checklist & Decision Profiles (`v2.1.0`):** Zero-LLM on-site checklist (`generateVisitChecklist()`) combining 13 alert rules with `unverified_<layer>` prompts across all 15 sources plus Markdown/TXT/A4 print exports; 4 buyer/renter profiles (`family`, `investor`, `senior`, `renter`) with URL `?profile=` sync preserving immutable base BarrioScore.
 * **GTFS/NAP Public Transit & SETELECO/CNMC Broadband:** Licensed GTFS stops (`transit_stops`), parametric walk legs (`4.5 km/h`, `1.25x`), and real partial-coverage percentages (`out_of_coverage` when incomplete), alongside SETELECO/CNMC FTTH/5G coverage (`broadband_coverage`) with mandatory granularity disclosure, broadband-only `BROADBAND_STALE_MAX_DAYS = 2190` historical exception, and 5-language `/privacidad` + `/estado-fuentes` transparency views.
 
@@ -101,7 +106,7 @@ Served via HTTP Range requests with sub-15ms tile latency and zero external mini
 * **Thematic Lenses Selector:** 4 specialized cartographic views centered atop the map (`Vida Urbana`, `Silencio`, `Riesgos Naturales`, `Luz 3D`) with adaptive auto-activation based on property typology (e.g. rustic parcels automatically activate flood risk cartography).
 * **3-Second Executive Summary:** Instant executive dossier signal with overall score, critical alert banners (surface discrepancy >15%, active flood zones, expired energy certificates under RD 390/2021), and 3 instant verdict pills before progressive disclosure of in-depth technical analysis.
 * **Unified Sovereign Search:** Single unified search input with auto-detection of cadastral references and addresses, eliminating manual mode toggling.
-* **Store-Ready Extension Bundle:** Zero-dependency packaging pipeline (`pnpm package:extension`) generating audited, verified `openbarrio-extension-v1.5.0.zip` ready for Chrome Web Store.
+* **Store-Ready Extension Bundle:** Zero-dependency packaging pipeline (`pnpm package:extension`) generating audited, verified `openbarrio-extension-v1.6.0.zip` ready for Chrome Web Store.
 * **Dedicated Data Transparency Portal:** Independent `/fuentes-oficiales` route detailing compliance with Directive INSPIRE 2007/2/EC and Law 19/2013.
 
 ### 6. Urban 3D Extrusion & Solar Simulation
@@ -140,7 +145,7 @@ docker compose up -d
 
 ### 3. Running Containerized Tests & Linting
 ```bash
-# Execute Vitest across all workspace projects (733/733 passing across 99 files):
+# Execute Vitest across all workspace projects (752/752 passing across 106 files):
 make docker-test
 
 # Run ESLint with zero warnings:
@@ -171,6 +176,7 @@ openbarrio/
 
 ## 🛡️ Security & Governance
 * See [SECURITY.md](file:///SECURITY.md) for vulnerability disclosure protocols, CodeQL SAST configuration, and supply chain governance.
+* See [GOVERNANCE.md](file:///GOVERNANCE.md) and [CONTRIBUTING.md](file:///CONTRIBUTING.md) for open-source neutrality, funding, and contribution standards.
 * See [AGENTS.md](file:///AGENTS.md) for universal agent and contributor guidelines.
 * See [CHANGELOG.md](file:///CHANGELOG.md) for release version history.
 

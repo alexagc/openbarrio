@@ -68,7 +68,6 @@ export async function analyzeNotaSimplePdfFile(
     disableFontFace: true,
     useSystemFonts: true,
     useWorkerFetch: false,
-    isEvalSupported: false,
     verbosity: 0,
   });
 

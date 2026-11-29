@@ -23,7 +23,7 @@ export const en: TranslationSchema = {
     extension: 'Portal Extension',
     principles: 'Civic Methodology',
     github: 'GitHub',
-    version: 'v1.5.0',
+    version: 'v1.6.0',
     openMap: 'Explore Interactive Map',
     tools: 'Tools',
     toolsSurface: 'Check Surface Area',
@@ -1024,7 +1024,7 @@ export const en: TranslationSchema = {
     legalAndBiasTitle: 'Legal Basis, Measurement Bias & Extension Scope',
     legalBasisText: 'Legal basis: Art. 22.2 LSSI-CE / ePrivacy Directive and Art. 6.1.a GDPR for the local 14-day returning-visit identifier; unlinkable daily aggregate counters only when unconsented.',
     biasDisclosureText: 'Measurement bias disclosure: strict opt-in consent means unconsented devices are never linked across visits, so 14-day returning figures reflect consenting users only.',
-    extensionScopeText: 'The Chrome MV3 browser extension collects zero analytics in v1.5.0 to avoid extra permissions.',
+    extensionScopeText: 'The Chrome MV3 browser extension collects zero analytics in v1.6.0 to avoid extra permissions.',
   },
   pwa: {
     notificationsRegionAria: 'Application notifications',

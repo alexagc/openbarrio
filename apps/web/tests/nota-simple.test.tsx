@@ -50,10 +50,11 @@ function buildSyntheticPdfBytes(lines: string[]): Uint8Array {
 
 function createSyntheticPdfFile(name: string, lines: string[]): File {
   const bytes = buildSyntheticPdfBytes(lines);
-  const file = new File([bytes], name, { type: 'application/pdf' });
+  const arrayBuffer = bytes.slice().buffer;
+  const file = new File([arrayBuffer], name, { type: 'application/pdf' });
   if (typeof file.arrayBuffer !== 'function') {
     Object.defineProperty(file, 'arrayBuffer', {
-      value: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
+      value: async () => arrayBuffer.slice(0),
     });
   }
   return file;
