@@ -30,7 +30,16 @@ export const SEO_ROUTE_DEFINITIONS: RouteSlugMapping[] = [
     ca: '/fonts-oficials',
     gl: '/fontes-oficiais',
     eu: '/iturri-ofizialak',
-    aliases: ['/transparencia', '/fuentes', '/sources', '/transparency', '/gardentasuna'],
+    aliases: ['/fuentes', '/sources'],
+  },
+  {
+    viewMode: 'public-transparency',
+    es: '/transparencia',
+    en: '/transparency',
+    ca: '/transparencia',
+    gl: '/transparencia',
+    eu: '/gardentasuna',
+    aliases: ['/sostenibilidad', '/sustainability', '/neutralidad', '/neutrality'],
   },
   {
     viewMode: 'sources-status',

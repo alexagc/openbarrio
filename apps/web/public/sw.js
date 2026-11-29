@@ -37,6 +37,9 @@ const OFFLINE_SHELL_ROUTES = new Set([
   '/privacitat',
   '/privacidade',
   '/pribatutasuna',
+  '/transparencia',
+  '/transparency',
+  '/gardentasuna',
 ]);
 
 const STATIC_ASSET_REGEX = /\.(?:js|mjs|css|svg|png|webp|ico|woff2?)$/i;

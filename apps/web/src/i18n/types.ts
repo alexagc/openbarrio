@@ -33,6 +33,7 @@ export interface TranslationSchema {
   nav: {
     brandSubtitle: string;
     officialSources: string;
+    transparency: string;
     extension: string;
     principles: string;
     github: string;
@@ -1269,6 +1270,44 @@ export interface TranslationSchema {
     colSeismicAb: string;
     colSerpaviStressed: string;
     colFtthPct: string;
+  };
+  publicTransparency: {
+    seoTitle: string;
+    seoDescription: string;
+    badge: string;
+    title: string;
+    subtitle: string;
+    neutralityTitle: string;
+    neutralityPledge: string;
+    neutralityDetail: string;
+    costsTitle: string;
+    costsDesc: string;
+    costsPlaceholderStatus: string;
+    costsUpdatedLabel: string;
+    colProvider: string;
+    colService: string;
+    colCycle: string;
+    colAmount: string;
+    colNotes: string;
+    cycleMonthly: string;
+    cycleAnnual: string;
+    placeholderAmountBadge: string;
+    costNoteWorkers: string;
+    costNoteD1: string;
+    costNoteR2: string;
+    costNoteDomain: string;
+    privacyTitle: string;
+    privacyDesc: string;
+    privacyCta: string;
+    methodologyTitle: string;
+    methodologyDesc: string;
+    methodologyCta: string;
+    sourcesCta: string;
+    openDataCta: string;
+    fundingTitle: string;
+    fundingDesc: string;
+    fundingPlaceholderBadge: string;
+    fundingOpenLink: string;
   };
 }
 

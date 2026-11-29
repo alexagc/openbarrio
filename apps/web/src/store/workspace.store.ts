@@ -381,7 +381,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
         cur.startsWith('/fuentes-oficiales') ||
         cur.startsWith('/sources') ||
         cur.startsWith('/fonts-oficials') ||
-        cur.startsWith('/transparencia');
+        cur.startsWith('/official-sources');
       if (!isAlreadyTransparency) {
         if (replace) window.history.replaceState({ openbarrio: true }, '', '/fuentes-oficiales');
         else window.history.pushState({ openbarrio: true }, '', '/fuentes-oficiales');
@@ -390,6 +390,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
     }
 
     if (
+      viewMode === 'public-transparency' ||
       viewMode === 'sources-status' ||
       viewMode === 'methodology' ||
       viewMode === 'privacy' ||

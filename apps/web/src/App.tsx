@@ -3,6 +3,7 @@ import { LanguageProvider } from './i18n';
 import { LandingView } from './views/LandingView';
 import { GisWorkspaceView } from './views/GisWorkspaceView';
 import { TransparencyView } from './views/TransparencyView';
+import { PublicTransparencyView } from './views/PublicTransparencyView';
 import { SourcesStatusView } from './views/SourcesStatusView';
 import { MethodologyView } from './views/MethodologyView';
 import { PrivacyView } from './views/PrivacyView';
@@ -78,6 +79,8 @@ export function AppContent() {
         <GisWorkspaceView />
       ) : viewMode === 'transparency' ? (
         <TransparencyView />
+      ) : viewMode === 'public-transparency' ? (
+        <PublicTransparencyView />
       ) : viewMode === 'sources-status' ? (
         <SourcesStatusView />
       ) : viewMode === 'methodology' ? (

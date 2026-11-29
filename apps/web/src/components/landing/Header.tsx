@@ -75,6 +75,14 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMap }) => {
           {t('methodology.navLabel')}
         </button>
 
+        <button
+          type="button"
+          onClick={() => setViewMode('public-transparency')}
+          className="font-body text-sm text-on-surface-variant hover:text-primary transition-colors cursor-pointer"
+        >
+          {t('nav.transparency')}
+        </button>
+
         {/* Tools Dropdown */}
         <div className="relative" ref={toolsDropdownRef}>
           <button

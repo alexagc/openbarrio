@@ -9,6 +9,7 @@ export type ViewMode =
   | 'landing'
   | 'map'
   | 'transparency'
+  | 'public-transparency'
   | 'sources-status'
   | 'methodology'
   | 'privacy'
@@ -161,6 +162,7 @@ export function useUrlSync(
 
       if (
         newState.viewMode === 'transparency' ||
+        newState.viewMode === 'public-transparency' ||
         newState.viewMode === 'sources-status' ||
         newState.viewMode === 'methodology' ||
         newState.viewMode === 'privacy' ||
