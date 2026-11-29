@@ -45,6 +45,8 @@ export interface TranslationSchema {
     toolsRentDesc: string;
     toolsItp: string;
     toolsItpDesc: string;
+    toolsNotaSimple: string;
+    toolsNotaSimpleDesc: string;
     toolsMunicipalities: string;
     toolsMunicipalitiesDesc: string;
   };
@@ -1172,6 +1174,60 @@ export interface TranslationSchema {
     unavailableTitle: string;
     unavailableDetail: string;
     outOfCoverageDetail: string;
+  };
+  notaSimple: {
+    seoTitle: string;
+    seoDescription: string;
+    localBadge: string;
+    title: string;
+    subtitle: string;
+    dossierAccordionTitle: string;
+    clearMemory: string;
+    legalTitle: string;
+    legalBody: string;
+    uploadPrompt: string;
+    privacyZeroUpload: string;
+    selectPdfBtn: string;
+    analyzing: string;
+    optionalCrossCheckTitle: string;
+    refcatPlaceholder: string;
+    cadastralSurfacePlaceholder: string;
+    fetchCatastroBtn: string;
+    catastroLookupError: string;
+    errorInvalidPdf: string;
+    errorFileSize: string;
+    errorGeneric: string;
+    scannedPdfWarning: string;
+    staleWarning: string;
+    fieldCru: string;
+    fieldRefcat: string;
+    fieldSurface: string;
+    fieldIssueDate: string;
+    fieldOwnership: string;
+    inMemoryOnly: string;
+    notExtracted: string;
+    crossCheckTitle: string;
+    refMatchLabel: string;
+    refMatch: {
+      exact: string;
+      parcel_only: string;
+      mismatch: string;
+      unavailable: string;
+    };
+    surfaceDiffLabel: string;
+    surfaceAlert15: string;
+    encumbrancesTitle: string;
+    noEncumbrancesDeclared: string;
+    noEncumbrancesExtracted: string;
+    encumbranceCategory: {
+      mortgage: string;
+      embargo: string;
+      easement: string;
+      usufruct: string;
+      tax_affection: string;
+      resolutory_condition: string;
+      other: string;
+    };
   };
 }
 

@@ -106,6 +106,15 @@ export const SEO_ROUTE_DEFINITIONS: RouteSlugMapping[] = [
     ],
   },
   {
+    viewMode: 'tool-nota-simple',
+    es: '/analizar-nota-simple',
+    en: '/analyze-nota-simple',
+    ca: '/analitzar-nota-simple',
+    gl: '/analizar-nota-simple',
+    eu: '/nota-simple-aztertu',
+    aliases: ['/nota-simple', '/nota-simple-local'],
+  },
+  {
     viewMode: 'municipios-directory',
     es: '/municipios',
     en: '/municipalities',

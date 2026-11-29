@@ -164,6 +164,15 @@ export const Footer: React.FC<FooterProps> = ({ onOpenMap }) => {
               <li>
                 <button
                   type="button"
+                  onClick={() => setViewMode('tool-nota-simple')}
+                  className="hover:text-primary transition-colors text-left cursor-pointer"
+                >
+                  {t('nav.toolsNotaSimple')}
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
                   onClick={() => setViewMode('municipios-directory' as any)}
                   className="hover:text-primary transition-colors text-left cursor-pointer"
                 >

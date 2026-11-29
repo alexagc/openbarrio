@@ -31,6 +31,7 @@ import { SeismicSafetyCard } from './dossier/SeismicSafetyCard';
 import { PedestrianIsochronesCard } from './dossier/PedestrianIsochronesCard';
 import { BroadbandConnectivityCard } from './dossier/BroadbandConnectivityCard';
 import { VisitChecklistPanel } from './dossier/VisitChecklistPanel';
+import { NotaSimpleCard } from './dossier/NotaSimpleCard';
 import { trackAnalyticsEvent } from '../analytics';
 import { downloadCadastralGML } from '../utils/gml';
 import { DossierTab } from '../hooks/useUrlSync';
@@ -951,6 +952,21 @@ export function AuditDossier({
             ],
             activeProfile
           ).map((s) => s.node)}
+
+          {/* Local-only Nota Simple PDF cross-check */}
+          <details className="rounded-xl bg-surface-container-low border border-outline-variant">
+            <summary className="px-4 py-3 text-xs font-semibold text-on-surface cursor-pointer select-none flex items-center justify-between">
+              <span>{t('notaSimple.dossierAccordionTitle')}</span>
+              <span className="font-mono text-[11px] text-emerald-400">{t('notaSimple.localBadge')}</span>
+            </summary>
+            <div className="p-3 pt-0">
+              <NotaSimpleCard
+                cadastralReference={property.cadastralReference}
+                cadastralSurfaceM2={property.unit?.builtSurfaceM2 ?? property.building.builtSurfaceM2}
+                compact={true}
+              />
+            </div>
+          </details>
 
           {/* Non-residential typology notices */}
           {typology === 'VACANT_PLOT' ? (

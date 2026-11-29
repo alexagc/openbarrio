@@ -9,6 +9,7 @@ import { PrivacyView } from './views/PrivacyView';
 import { SurfaceCheckerToolView } from './views/tools/SurfaceCheckerToolView';
 import { RentLegalCalculatorToolView } from './views/tools/RentLegalCalculatorToolView';
 import { ItpIbiSimulatorToolView } from './views/tools/ItpIbiSimulatorToolView';
+import { NotaSimpleAnalyzerView } from './views/NotaSimpleAnalyzerView';
 import { MunicipalityView } from './views/municipality/MunicipalityView';
 import { MunicipalitiesDirectoryView } from './views/municipality/MunicipalitiesDirectoryView';
 import { UnitPickerModal } from './components/UnitPickerModal';
@@ -88,6 +89,8 @@ export function AppContent() {
         <RentLegalCalculatorToolView isEmbed={Boolean(isEmbed)} />
       ) : viewMode === 'tool-itp' ? (
         <ItpIbiSimulatorToolView isEmbed={Boolean(isEmbed)} />
+      ) : viewMode === 'tool-nota-simple' ? (
+        <NotaSimpleAnalyzerView />
       ) : viewMode === 'municipality' ? (
         <MunicipalityView slug={municipalitySlug || 'madrid'} />
       ) : viewMode === 'municipios-directory' ? (

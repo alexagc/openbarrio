@@ -15,6 +15,7 @@ export type ViewMode =
   | 'tool-surface'
   | 'tool-rent'
   | 'tool-itp'
+  | 'tool-nota-simple'
   | 'municipality'
   | 'municipios-directory';
 
@@ -165,6 +166,7 @@ export function useUrlSync(
         newState.viewMode === 'tool-surface' ||
         newState.viewMode === 'tool-rent' ||
         newState.viewMode === 'tool-itp' ||
+        newState.viewMode === 'tool-nota-simple' ||
         newState.viewMode === 'municipios-directory' ||
         newState.viewMode === 'municipality'
       ) {
