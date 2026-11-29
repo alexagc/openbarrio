@@ -302,5 +302,19 @@ npx wrangler d1 execute openbarrio-d1 --file=./apps/api/migrations/0012_broadban
 * **Dedicated-Day Chunk Sync:** `.github/workflows/data-pipeline.yml` runs `etl-transit-broadband` cleanly, and gates remote D1 writes behind explicit dispatch inputs `sync_transit=true` and `sync_broadband=true` (`false` by default) so heavy CEE/facilities sync days remain safely under the 100,000 rows/day free D1 write quota.
 
 ### 10.3. Offline PWA Service Worker & Privacy Telemetry Headers
-* **`apps/web/public/sw.js` (`APP_VERSION = '1.5.0'`, `ob-shell-v1.5.0`):** Caches static shell assets only (no third-party tiles or ministerial XML) and triggers an accessible manual update toast via `SKIP_WAITING` without surprise reloads. Serve `/sw.js` and `/manifest.webmanifest` with `Cache-Control: no-cache, must-revalidate` so browsers always detect new Worker versions promptly.
+* **`apps/web/public/sw.js` (`APP_VERSION = '1.6.0'`, `ob-shell-v1.6.0`):** Caches static shell assets only (no third-party tiles or ministerial XML) and triggers an accessible manual update toast via `SKIP_WAITING` without surprise reloads. Serve `/sw.js` and `/manifest.webmanifest` with `Cache-Control: no-cache, must-revalidate` so browsers always detect new Worker versions promptly.
 * **Privacy & Consent (`/privacidad`):** Telemetry requires explicit user opt-in and sends zero cookies, IP storage, or cadastral references.
+
+---
+
+## 11. Sustainability, Open Data Parquet & Public Transparency (v1.6.0)
+
+### 11.1. Cloudflare R2 CORS & Browser-to-R2 Parquet HTTP Range (`VITE_DATA_URL`)
+To let DuckDB-WASM in `/datos-abiertos` read municipal ZSTD Parquet partitions directly from Cloudflare R2 without consuming Worker requests:
+1. Export Parquet datasets and manifest via `python3 packages/etl/src/export_open_data_parquet.py` (or trigger `.github/workflows/data-pipeline.yml` with `export_parquet=true` and `sync_parquet_r2=true`).
+2. Configure CORS on the `openbarrio-r2` bucket (or its custom domain) allowing `GET`/`HEAD` from `https://openbarrio.org` with `Range` in `AllowedHeaders` and `Content-Range`, `Content-Length`, `Accept-Ranges`, `ETag` in `ExposeHeaders`.
+3. Set `VITE_DATA_URL=https://tiles.openbarrio.org/parquet` (or reuse `VITE_TILES_URL`, from which `duckdb-client.ts` derives `${VITE_TILES_URL}/parquet`).
+4. Optionally set `VITE_DUCKDB_BASE_URL` to self-host `duckdb-eh.wasm` + worker on R2 (kept externalized from `apps/web/dist` so Cloudflare Pages stays well below its 25 MiB per-file asset cap).
+
+### 11.2. Public Transparency Cost Configuration (`VITE_TRANSPARENCY_CONFIG_JSON`)
+By default, `/transparencia` renders explicit configurable placeholders (`amountEur: null`, `isPlaceholder: true`) without fabricated figures. To publish verified live infrastructure costs and funding links, pass a JSON payload matching `TransparencyConfigSchema` via `VITE_TRANSPARENCY_CONFIG_JSON` at Pages build time.

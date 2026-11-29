@@ -9,12 +9,15 @@ export type ViewMode =
   | 'landing'
   | 'map'
   | 'transparency'
+  | 'public-transparency'
   | 'sources-status'
   | 'methodology'
   | 'privacy'
   | 'tool-surface'
   | 'tool-rent'
   | 'tool-itp'
+  | 'tool-nota-simple'
+  | 'open-data'
   | 'municipality'
   | 'municipios-directory';
 
@@ -159,12 +162,15 @@ export function useUrlSync(
 
       if (
         newState.viewMode === 'transparency' ||
+        newState.viewMode === 'public-transparency' ||
         newState.viewMode === 'sources-status' ||
         newState.viewMode === 'methodology' ||
         newState.viewMode === 'privacy' ||
         newState.viewMode === 'tool-surface' ||
         newState.viewMode === 'tool-rent' ||
         newState.viewMode === 'tool-itp' ||
+        newState.viewMode === 'tool-nota-simple' ||
+        newState.viewMode === 'open-data' ||
         newState.viewMode === 'municipios-directory' ||
         newState.viewMode === 'municipality'
       ) {

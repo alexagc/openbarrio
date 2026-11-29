@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Building2, Compass, ChevronDown, Ruler, Scale, Coins } from 'lucide-react';
+import { Building2, Compass, ChevronDown, Ruler, Scale, Coins, FileSearch, Database } from 'lucide-react';
 import { Github } from '../common/BrandIcons';
 import { useTranslation, SupportedLanguage } from '../../i18n';
 import { useWorkspaceStore } from '../../store/workspace.store';
@@ -73,6 +73,14 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMap }) => {
           className="font-body text-sm text-on-surface-variant hover:text-primary transition-colors cursor-pointer"
         >
           {t('methodology.navLabel')}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setViewMode('public-transparency')}
+          className="font-body text-sm text-on-surface-variant hover:text-primary transition-colors cursor-pointer"
+        >
+          {t('nav.transparency')}
         </button>
 
         {/* Tools Dropdown */}
@@ -156,7 +164,49 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMap }) => {
                 </div>
               </button>
 
+              <button
+                type="button"
+                onClick={() => {
+                  setIsToolsOpen(false);
+                  setViewMode('tool-nota-simple');
+                }}
+                className="w-full flex items-start gap-3 p-2.5 rounded-xl hover:bg-surface-container text-left transition-colors group cursor-pointer"
+              >
+                <div className="p-2 rounded-lg bg-purple-500/15 text-purple-400 shrink-0 mt-0.5">
+                  <FileSearch className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="text-xs font-bold text-on-surface group-hover:text-purple-400 transition-colors">
+                    {t('nav.toolsNotaSimple')}
+                  </div>
+                  <div className="text-[11px] text-on-surface-variant leading-tight">
+                    {t('nav.toolsNotaSimpleDesc')}
+                  </div>
+                </div>
+              </button>
+
               <div className="border-t border-outline-variant/60 my-1" />
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsToolsOpen(false);
+                  setViewMode('open-data');
+                }}
+                className="w-full flex items-start gap-3 p-2.5 rounded-xl hover:bg-surface-container text-left transition-colors group cursor-pointer"
+              >
+                <div className="p-2 rounded-lg bg-cyan-500/15 text-cyan-400 shrink-0 mt-0.5">
+                  <Database className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="text-xs font-bold text-on-surface group-hover:text-cyan-400 transition-colors">
+                    {t('nav.toolsOpenData')}
+                  </div>
+                  <div className="text-[11px] text-on-surface-variant leading-tight">
+                    {t('nav.toolsOpenDataDesc')}
+                  </div>
+                </div>
+              </button>
 
               <button
                 type="button"

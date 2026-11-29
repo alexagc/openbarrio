@@ -3,12 +3,15 @@ import { LanguageProvider } from './i18n';
 import { LandingView } from './views/LandingView';
 import { GisWorkspaceView } from './views/GisWorkspaceView';
 import { TransparencyView } from './views/TransparencyView';
+import { PublicTransparencyView } from './views/PublicTransparencyView';
 import { SourcesStatusView } from './views/SourcesStatusView';
 import { MethodologyView } from './views/MethodologyView';
 import { PrivacyView } from './views/PrivacyView';
 import { SurfaceCheckerToolView } from './views/tools/SurfaceCheckerToolView';
 import { RentLegalCalculatorToolView } from './views/tools/RentLegalCalculatorToolView';
 import { ItpIbiSimulatorToolView } from './views/tools/ItpIbiSimulatorToolView';
+import { NotaSimpleAnalyzerView } from './views/NotaSimpleAnalyzerView';
+import { OpenDataExplorerView } from './views/OpenDataExplorerView';
 import { MunicipalityView } from './views/municipality/MunicipalityView';
 import { MunicipalitiesDirectoryView } from './views/municipality/MunicipalitiesDirectoryView';
 import { UnitPickerModal } from './components/UnitPickerModal';
@@ -76,6 +79,8 @@ export function AppContent() {
         <GisWorkspaceView />
       ) : viewMode === 'transparency' ? (
         <TransparencyView />
+      ) : viewMode === 'public-transparency' ? (
+        <PublicTransparencyView />
       ) : viewMode === 'sources-status' ? (
         <SourcesStatusView />
       ) : viewMode === 'methodology' ? (
@@ -88,6 +93,10 @@ export function AppContent() {
         <RentLegalCalculatorToolView isEmbed={Boolean(isEmbed)} />
       ) : viewMode === 'tool-itp' ? (
         <ItpIbiSimulatorToolView isEmbed={Boolean(isEmbed)} />
+      ) : viewMode === 'tool-nota-simple' ? (
+        <NotaSimpleAnalyzerView />
+      ) : viewMode === 'open-data' ? (
+        <OpenDataExplorerView />
       ) : viewMode === 'municipality' ? (
         <MunicipalityView slug={municipalitySlug || 'madrid'} />
       ) : viewMode === 'municipios-directory' ? (

@@ -1,6 +1,6 @@
 # OpenBarrio Privacy & Telemetry Policy
 
-- **Policy Version:** `1.5.0`
+- **Policy Version:** `1.6.0`
 - **Source of Truth:** `packages/core/src/types/analytics.ts` and `packages/core/src/types/visit-mode.ts`
 - **Published Public Page:** `https://openbarrio.org/privacidad` (`es`, `en`, `ca`, `gl`, `eu`)
 
@@ -71,7 +71,8 @@ Because 14-day returning-visit tracking is strictly opt-in under Art. 22.2 LSSI-
 
 ## 6. Browser Extension & Local Visit Mode Storage
 
-- **Chrome / Browser Extension (`apps/extension`):** Collects **zero analytics** in v1.5.0 to avoid requiring extra permissions or transmitting browsing context from third-party property portals.
+- **Chrome / Browser Extension (`apps/extension`):** Collects **zero analytics** in v1.6.0 to avoid requiring extra permissions or transmitting browsing context from third-party property portals.
+- **100% Client-Side Nota Simple PDF Analysis (`/analizar-nota-simple`):** Uploaded PDFs and all extracted registry details (ownership, IDUFIR/CRU, encumbrances) are parsed exclusively in browser RAM via lazy-loaded `pdfjs-dist` and never transmitted to servers, logs, or telemetry.
 - **PWA Visit Mode (`ob-dossier-v1` IndexedDB):** When you explicitly click *"Save for visit"*, the dossier, checklist, profile, and source status snapshot are stored **exclusively in your browser's local IndexedDB** (maximum `VISIT_MODE_MAX_DOSSIERS = 10` dossiers with automatic LRU eviction of the oldest unused entry). OpenBarrio never syncs or uploads saved visit dossiers to any server.
 
 ---

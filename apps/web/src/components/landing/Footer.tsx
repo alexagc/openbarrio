@@ -164,6 +164,15 @@ export const Footer: React.FC<FooterProps> = ({ onOpenMap }) => {
               <li>
                 <button
                   type="button"
+                  onClick={() => setViewMode('tool-nota-simple')}
+                  className="hover:text-primary transition-colors text-left cursor-pointer"
+                >
+                  {t('nav.toolsNotaSimple')}
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
                   onClick={() => setViewMode('municipios-directory' as any)}
                   className="hover:text-primary transition-colors text-left cursor-pointer"
                 >
@@ -191,9 +200,13 @@ export const Footer: React.FC<FooterProps> = ({ onOpenMap }) => {
                 </a>
               </li>
               <li>
-                <a className="hover:text-primary transition-colors" href="#">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('open-data')}
+                  className="hover:text-primary transition-colors text-left cursor-pointer"
+                >
                   {t('footer.linkRaw')}
-                </a>
+                </button>
               </li>
             </ul>
           </div>
@@ -249,9 +262,14 @@ export const Footer: React.FC<FooterProps> = ({ onOpenMap }) => {
                 </a>
               </li>
               <li>
-                <a className="hover:text-primary transition-colors" href="#">
+                <button
+                  type="button"
+                  data-testid="footer-transparency-link"
+                  onClick={() => setViewMode('public-transparency')}
+                  className="hover:text-primary transition-colors text-left cursor-pointer"
+                >
                   {t('footer.linkTransparency')}
-                </a>
+                </button>
               </li>
             </ul>
           </div>
