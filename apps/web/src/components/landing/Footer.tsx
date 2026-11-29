@@ -200,9 +200,13 @@ export const Footer: React.FC<FooterProps> = ({ onOpenMap }) => {
                 </a>
               </li>
               <li>
-                <a className="hover:text-primary transition-colors" href="#">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('open-data')}
+                  className="hover:text-primary transition-colors text-left cursor-pointer"
+                >
                   {t('footer.linkRaw')}
-                </a>
+                </button>
               </li>
             </ul>
           </div>

@@ -10,6 +10,7 @@ import { SurfaceCheckerToolView } from './views/tools/SurfaceCheckerToolView';
 import { RentLegalCalculatorToolView } from './views/tools/RentLegalCalculatorToolView';
 import { ItpIbiSimulatorToolView } from './views/tools/ItpIbiSimulatorToolView';
 import { NotaSimpleAnalyzerView } from './views/NotaSimpleAnalyzerView';
+import { OpenDataExplorerView } from './views/OpenDataExplorerView';
 import { MunicipalityView } from './views/municipality/MunicipalityView';
 import { MunicipalitiesDirectoryView } from './views/municipality/MunicipalitiesDirectoryView';
 import { UnitPickerModal } from './components/UnitPickerModal';
@@ -91,6 +92,8 @@ export function AppContent() {
         <ItpIbiSimulatorToolView isEmbed={Boolean(isEmbed)} />
       ) : viewMode === 'tool-nota-simple' ? (
         <NotaSimpleAnalyzerView />
+      ) : viewMode === 'open-data' ? (
+        <OpenDataExplorerView />
       ) : viewMode === 'municipality' ? (
         <MunicipalityView slug={municipalitySlug || 'madrid'} />
       ) : viewMode === 'municipios-directory' ? (

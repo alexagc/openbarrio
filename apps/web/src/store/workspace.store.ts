@@ -393,7 +393,8 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
       viewMode === 'sources-status' ||
       viewMode === 'methodology' ||
       viewMode === 'privacy' ||
-      viewMode === 'tool-nota-simple'
+      viewMode === 'tool-nota-simple' ||
+      viewMode === 'open-data'
     ) {
       const curPath = window.location.pathname;
       const parsed = parseLocalizedRoute(curPath, window.location.search);

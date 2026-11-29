@@ -115,6 +115,15 @@ export const SEO_ROUTE_DEFINITIONS: RouteSlugMapping[] = [
     aliases: ['/nota-simple', '/nota-simple-local'],
   },
   {
+    viewMode: 'open-data',
+    es: '/datos-abiertos',
+    en: '/open-data',
+    ca: '/dades-obertes',
+    gl: '/datos-abertos',
+    eu: '/datu-irekiak',
+    aliases: ['/explorador-datos', '/open-data-explorer', '/parquet'],
+  },
+  {
     viewMode: 'municipios-directory',
     es: '/municipios',
     en: '/municipalities',

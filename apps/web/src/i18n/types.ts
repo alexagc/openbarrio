@@ -47,6 +47,8 @@ export interface TranslationSchema {
     toolsItpDesc: string;
     toolsNotaSimple: string;
     toolsNotaSimpleDesc: string;
+    toolsOpenData: string;
+    toolsOpenDataDesc: string;
     toolsMunicipalities: string;
     toolsMunicipalitiesDesc: string;
   };
@@ -1228,6 +1230,45 @@ export interface TranslationSchema {
       resolutory_condition: string;
       other: string;
     };
+  };
+  openData: {
+    seoTitle: string;
+    seoDescription: string;
+    badge: string;
+    title: string;
+    subtitle: string;
+    duckdbLazyNote: string;
+    unavailableTitle: string;
+    unavailableDesc: string;
+    controlsTitle: string;
+    sourceDateLabel: string;
+    sourceLabel: string;
+    datasetSelectLabel: string;
+    searchLabel: string;
+    searchPlaceholder: string;
+    sortLabel: string;
+    orderLabel: string;
+    orderDesc: string;
+    orderAsc: string;
+    initAndQueryBtn: string;
+    runQueryBtn: string;
+    runningQuery: string;
+    queryError: string;
+    downloadCsv: string;
+    downloadJson: string;
+    downloadParquet: string;
+    yes: string;
+    no: string;
+    attributionTitle: string;
+    colMunicipalityCode: string;
+    colMunicipalityName: string;
+    colProvinceCode: string;
+    colIncome: string;
+    colVutPct: string;
+    colRadonZone: string;
+    colSeismicAb: string;
+    colSerpaviStressed: string;
+    colFtthPct: string;
   };
 }
 

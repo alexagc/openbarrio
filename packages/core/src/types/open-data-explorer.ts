@@ -1,4 +1,5 @@
 import { Type, type Static } from '@sinclair/typebox';
+import { Value } from '@sinclair/typebox/value';
 
 export const OpenDataExportFormatSchema = Type.Union([
   Type.Literal('csv'),
@@ -60,6 +61,10 @@ export const ParquetManifestSchema = Type.Object(
 );
 
 export type ParquetManifest = Static<typeof ParquetManifestSchema>;
+
+export function parseParquetManifest(raw: unknown): ParquetManifest | null {
+  return Value.Check(ParquetManifestSchema, raw) ? raw : null;
+}
 
 export const OPEN_DATA_DEFAULT_COLUMNS: OpenDataColumnAttribution[] = [
   {
