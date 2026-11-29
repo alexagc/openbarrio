@@ -4,7 +4,7 @@ import { Readable } from 'node:stream';
 import { Hono } from 'hono';
 import type { CloudflareEnv } from '../types/env.js';
 
-export const ALLOWED_TILE_EXTENSIONS = new Set(['.pmtiles', '.geojson', '.json']);
+export const ALLOWED_TILE_EXTENSIONS = new Set(['.pmtiles', '.geojson', '.json', '.parquet']);
 
 function findLocalTileFile(filename: string): string | null {
   const safeFilename = path.basename(filename);
@@ -17,11 +17,14 @@ function findLocalTileFile(filename: string): string | null {
     process.env.TILES_DIR ? path.join(process.env.TILES_DIR, safeFilename) : null,
     path.resolve(process.cwd(), 'packages/etl/dist/openbarrio-etl-dist', safeFilename),
     path.resolve(process.cwd(), '../../packages/etl/dist/openbarrio-etl-dist', safeFilename),
+    path.resolve(process.cwd(), 'packages/etl/dist/parquet', safeFilename),
+    path.resolve(process.cwd(), '../../packages/etl/dist/parquet', safeFilename),
     path.resolve(process.cwd(), 'packages/etl/dist', safeFilename),
     path.resolve(process.cwd(), '../../packages/etl/dist', safeFilename),
     path.resolve(process.cwd(), 'data', safeFilename),
     path.resolve(process.cwd(), '../../data', safeFilename),
     `/workspace/packages/etl/dist/openbarrio-etl-dist/${safeFilename}`,
+    `/workspace/packages/etl/dist/parquet/${safeFilename}`,
     `/workspace/packages/etl/dist/${safeFilename}`,
     `/workspace/data/${safeFilename}`,
   ].filter(Boolean) as string[];
@@ -263,8 +266,12 @@ export function createTilesRoutes(): Hono<{ Bindings: CloudflareEnv }> {
 
     const contentType = filename.endsWith('.pmtiles')
       ? 'application/vnd.pmtiles'
-      : filename.endsWith('.json') || filename.endsWith('.geojson')
+      : filename.endsWith('.parquet')
+      ? 'application/vnd.apache.parquet'
+      : filename.endsWith('.geojson')
       ? 'application/geo+json'
+      : filename.endsWith('.json')
+      ? 'application/json'
       : 'application/octet-stream';
 
     // 1. If Cloudflare R2 is configured, stream from R2
