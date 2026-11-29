@@ -4,6 +4,7 @@ import {
   DEFAULT_TRANSPARENCY_CONFIG,
   TransparencyConfigSchema,
   parseTransparencyConfig,
+  summarizeTransparencyCosts,
 } from '../src/index.js';
 
 describe('Transparency Config Contracts (@openbarrio/core)', () => {
@@ -50,5 +51,16 @@ describe('Transparency Config Contracts (@openbarrio/core)', () => {
     expect(parseTransparencyConfig(JSON.stringify(custom))).toEqual(custom);
     expect(parseTransparencyConfig('{invalid')).toEqual(DEFAULT_TRANSPARENCY_CONFIG);
     expect(parseTransparencyConfig(undefined)).toEqual(DEFAULT_TRANSPARENCY_CONFIG);
+
+    expect(summarizeTransparencyCosts(DEFAULT_TRANSPARENCY_CONFIG)).toEqual({
+      monthlyTotalEur: null,
+      annualTotalEur: null,
+      hasPlaceholders: true,
+    });
+    expect(summarizeTransparencyCosts(custom)).toEqual({
+      monthlyTotalEur: 1.04,
+      annualTotalEur: 12.5,
+      hasPlaceholders: false,
+    });
   });
 });

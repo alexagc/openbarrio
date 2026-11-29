@@ -123,3 +123,50 @@ export function parseTransparencyConfig(rawJson?: string | null): TransparencyCo
 
   return DEFAULT_TRANSPARENCY_CONFIG;
 }
+
+export interface TransparencyCostSummary {
+  monthlyTotalEur: number | null;
+  annualTotalEur: number | null;
+  hasPlaceholders: boolean;
+}
+
+/**
+ * Computes monthly and annual infrastructure cost totals from verified non-placeholder entries.
+ * Returns null totals when no real figures have been published yet.
+ */
+export function summarizeTransparencyCosts(config: TransparencyConfig): TransparencyCostSummary {
+  const hasPlaceholders =
+    config.isPlaceholder ||
+    config.costs.some((item) => item.isPlaceholder || item.amountEur === null);
+
+  const verifiedItems = config.costs.filter(
+    (item) => !item.isPlaceholder && item.amountEur !== null
+  );
+
+  if (verifiedItems.length === 0) {
+    return {
+      monthlyTotalEur: null,
+      annualTotalEur: null,
+      hasPlaceholders,
+    };
+  }
+
+  let monthly = 0;
+  let annual = 0;
+  for (const item of verifiedItems) {
+    const amount = item.amountEur ?? 0;
+    if (item.billingCycle === 'monthly') {
+      monthly += amount;
+      annual += amount * 12;
+    } else {
+      monthly += amount / 12;
+      annual += amount;
+    }
+  }
+
+  return {
+    monthlyTotalEur: Math.round(monthly * 100) / 100,
+    annualTotalEur: Math.round(annual * 100) / 100,
+    hasPlaceholders,
+  };
+}

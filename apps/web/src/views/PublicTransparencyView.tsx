@@ -1,5 +1,6 @@
 import {
   parseTransparencyConfig,
+  summarizeTransparencyCosts,
   type TransparencyConfig,
 } from '@openbarrio/core';
 import {
@@ -32,6 +33,7 @@ export function PublicTransparencyView({ configOverride }: PublicTransparencyVie
     parseTransparencyConfig(
       import.meta.env.VITE_TRANSPARENCY_CONFIG_JSON as string | undefined
     );
+  const costSummary = summarizeTransparencyCosts(config);
 
   return (
     <div className="min-h-screen min-h-[100dvh] flex flex-col bg-background text-on-surface">
@@ -120,6 +122,33 @@ export function PublicTransparencyView({ configOverride }: PublicTransparencyVie
             <p className="text-xs text-on-surface-variant leading-relaxed">
               {t('publicTransparency.costsDesc')}
             </p>
+
+            {/* Total Monthly / Annual Summary Cards */}
+            <div
+              data-testid="transparency-costs-summary"
+              className="grid grid-cols-1 sm:grid-cols-2 gap-4"
+            >
+              <div className="p-4 rounded-lg bg-surface-container-low border border-outline-variant space-y-1">
+                <div className="text-[11px] font-mono text-on-surface-variant">
+                  {t('publicTransparency.totalMonthlyLabel')}
+                </div>
+                <div className="text-xl font-headline font-bold text-on-surface">
+                  {costSummary.monthlyTotalEur !== null
+                    ? `${costSummary.monthlyTotalEur.toFixed(2)} €`
+                    : t('publicTransparency.totalPending')}
+                </div>
+              </div>
+              <div className="p-4 rounded-lg bg-surface-container-low border border-outline-variant space-y-1">
+                <div className="text-[11px] font-mono text-on-surface-variant">
+                  {t('publicTransparency.totalAnnualLabel')}
+                </div>
+                <div className="text-xl font-headline font-bold text-on-surface">
+                  {costSummary.annualTotalEur !== null
+                    ? `${costSummary.annualTotalEur.toFixed(2)} €`
+                    : t('publicTransparency.totalPending')}
+                </div>
+              </div>
+            </div>
 
             <div className="overflow-x-auto border border-outline-variant rounded-lg">
               <table className="w-full text-left border-collapse text-xs">

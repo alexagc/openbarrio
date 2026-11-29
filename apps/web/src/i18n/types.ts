@@ -1284,6 +1284,9 @@ export interface TranslationSchema {
     costsDesc: string;
     costsPlaceholderStatus: string;
     costsUpdatedLabel: string;
+    totalMonthlyLabel: string;
+    totalAnnualLabel: string;
+    totalPending: string;
     colProvider: string;
     colService: string;
     colCycle: string;

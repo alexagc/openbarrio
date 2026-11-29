@@ -50,6 +50,9 @@ describe('/transparencia View & Multilingual Routing', () => {
     const pledge = screen.getByTestId('transparency-neutrality-pledge');
     expect(pledge.textContent).toContain('BarrioScore');
 
+    const costsSummary = screen.getByTestId('transparency-costs-summary');
+    expect(costsSummary.textContent).toContain('Pendiente de publicar');
+
     const costsTable = screen.getByTestId('transparency-costs-table');
     expect(costsTable.textContent).toContain('Cloudflare');
     expect(costsTable.textContent).toContain('Pendiente de configurar');
