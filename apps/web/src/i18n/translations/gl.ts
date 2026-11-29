@@ -1406,7 +1406,7 @@ export const gl: TranslationSchema = {
     neutralityPledge: 'Ningún pago, patrocinio ou doazón inflúe no BarrioScore, na ordenación de resultados nin nas alertas de risco de ningún inmoble ou barrio.',
     neutralityDetail: 'OpenBarrio non inclúe pasarelas de pago, subscricións, ligazóns de afiliación nin publicidade inmobiliaria. O acceso cidadán é sempre gratuíto.',
     costsTitle: 'Custos reais de infraestrutura',
-    costsDesc: 'Mostramos primeiro o custo total e abaixo a súa desagregación por servizo para que poidas comprobar cada partida. Nunca publicamos cifras inventadas: os conceptos pendentes agardan factura verificada.',
+    costsDesc: 'Publicamos unicamente o custo total real de manter o proxecto en marcha (aloxamento, base de datos, mapas e dominio). Nunca mostramos cifras estimadas nin inventadas.',
     costsPlaceholderStatus: 'Pendente de publicar importes reais',
     costsUpdatedLabel: 'Última actualización verificada: {{date}}',
     totalMonthlyLabel: 'Total mensual estimado',

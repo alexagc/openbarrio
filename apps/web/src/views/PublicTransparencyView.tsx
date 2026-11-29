@@ -123,7 +123,7 @@ export function PublicTransparencyView({ configOverride }: PublicTransparencyVie
               {t('publicTransparency.costsDesc')}
             </p>
 
-            {/* Total Monthly / Annual Summary Cards */}
+            {/* Total Monthly / Annual Summary Cards (no internal provider breakdown) */}
             <div
               data-testid="transparency-costs-summary"
               className="grid grid-cols-1 sm:grid-cols-2 gap-4"
@@ -148,48 +148,6 @@ export function PublicTransparencyView({ configOverride }: PublicTransparencyVie
                     : t('publicTransparency.totalPending')}
                 </div>
               </div>
-            </div>
-
-            <div className="overflow-x-auto border border-outline-variant rounded-lg">
-              <table className="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr className="bg-surface-container-high border-b border-outline-variant font-mono text-[11px] text-on-surface-variant">
-                    <th className="p-3">{t('publicTransparency.colProvider')}</th>
-                    <th className="p-3">{t('publicTransparency.colService')}</th>
-                    <th className="p-3">{t('publicTransparency.colCycle')}</th>
-                    <th className="p-3">{t('publicTransparency.colAmount')}</th>
-                    <th className="p-3">{t('publicTransparency.colNotes')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {config.costs.map((item) => (
-                    <tr
-                      key={item.id}
-                      className="border-b border-outline-variant/60 last:border-b-0"
-                    >
-                      <td className="p-3 font-semibold text-on-surface">{item.provider}</td>
-                      <td className="p-3 text-on-surface">{item.service}</td>
-                      <td className="p-3 font-mono text-on-surface-variant">
-                        {item.billingCycle === 'monthly'
-                          ? t('publicTransparency.cycleMonthly')
-                          : t('publicTransparency.cycleAnnual')}
-                      </td>
-                      <td className="p-3 font-mono">
-                        {item.isPlaceholder || item.amountEur === null ? (
-                          <span className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px]">
-                            {t('publicTransparency.placeholderAmountBadge')}
-                          </span>
-                        ) : (
-                          <span className="font-bold text-emerald-400">
-                            {item.amountEur.toFixed(2)} €
-                          </span>
-                        )}
-                      </td>
-                      <td className="p-3 text-on-surface-variant">{t(item.notesKey)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
             </div>
           </section>
 

@@ -1409,7 +1409,7 @@ export const en: TranslationSchema = {
     neutralityPledge: 'No payment, sponsorship, or donation ever influences BarrioScore, property rankings, or risk alerts for any property or neighborhood.',
     neutralityDetail: 'OpenBarrio includes zero payment gateways, subscriptions, affiliate links, or real estate advertising. Citizen access is and will remain free.',
     costsTitle: 'Real infrastructure costs',
-    costsDesc: 'We show the total cost first and the per-service breakdown below so every euro is verifiable. Pending items await live invoices and are never estimated or invented.',
+    costsDesc: 'We publish only the real total cost of keeping the project online (hosting, database, maps, and domain). We never display estimated or invented figures.',
     costsPlaceholderStatus: 'Live figures pending publication',
     costsUpdatedLabel: 'Last verified update: {{date}}',
     totalMonthlyLabel: 'Estimated monthly total',

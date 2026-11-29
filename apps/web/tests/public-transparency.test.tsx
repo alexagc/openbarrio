@@ -52,11 +52,10 @@ describe('/transparencia View & Multilingual Routing', () => {
 
     const costsSummary = screen.getByTestId('transparency-costs-summary');
     expect(costsSummary.textContent).toContain('Pendiente de publicar');
+    expect(costsSummary.textContent).not.toMatch(/\d+\.\d{2}\s*€/);
 
-    const costsTable = screen.getByTestId('transparency-costs-table');
-    expect(costsTable.textContent).toContain('Cloudflare');
-    expect(costsTable.textContent).toContain('Pendiente de configurar');
-    expect(costsTable.textContent).not.toMatch(/\d+\.\d{2}\s*€/);
+    const costsSection = screen.getByTestId('transparency-costs-table');
+    expect(costsSection.querySelector('table')).toBeNull();
 
     const fundingSection = screen.getByTestId('transparency-funding-section');
     expect(fundingSection.textContent).toContain('GitHub Sponsors');

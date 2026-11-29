@@ -116,16 +116,16 @@ def load_rows_from_sqlite(db_path: Path) -> list[tuple[Any, ...]]:
         query = """
             SELECT
                 i.municipality_code,
-                COALESCE(MAX(i.municipality_name), i.municipality_code) AS municipality_name,
+                COALESCE(MAX(s.municipality_name), MAX(r.municipality_name), i.municipality_code) AS municipality_name,
                 SUBSTR(i.municipality_code, 1, 2) AS province_code,
                 ROUND(AVG(i.average_net_household_income_eur), 2) AS avg_net_income_eur,
-                COALESCE(ROUND(AVG(v.vut_percentage), 2), NULL) AS vut_pct,
-                COALESCE(MAX(r.radon_zone), 'ZONE_0') AS radon_zone,
+                ROUND(AVG(v.vut_ratio_pct), 2) AS vut_pct,
+                COALESCE(MAX(r.zone), 'ZONE_0') AS radon_zone,
                 COALESCE(MAX(s.basic_acceleration_g), 0.04) AS seismic_ab,
-                CASE WHEN MAX(m.municipality_code) IS NOT NULL THEN 1 ELSE 0 END AS serpavi_stressed,
-                COALESCE(ROUND(AVG(b.ftth_pct), 2), NULL) AS ftth_pct
+                CASE WHEN MAX(COALESCE(m.is_stressed_market, 0)) = 1 THEN 1 ELSE 0 END AS serpavi_stressed,
+                ROUND(AVG(b.ftth_pct), 2) AS ftth_pct
             FROM census_tract_income i
-            LEFT JOIN census_tract_vut v ON v.census_tract_code = i.census_tract_code
+            LEFT JOIN census_tract_vut v ON v.census_section_id = i.census_section_code
             LEFT JOIN cte_radon_municipalities r ON r.municipality_code = i.municipality_code
             LEFT JOIN ign_seismic_hazard s ON s.municipality_code = i.municipality_code
             LEFT JOIN mivau_serpavi_benchmarks m ON m.municipality_code = i.municipality_code

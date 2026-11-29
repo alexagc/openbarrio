@@ -1406,7 +1406,7 @@ export const eu: TranslationSchema = {
     neutralityPledge: 'Ordainketa, babesletza edo dohaintza batek ere ez du eragiten BarrioScoren, emaitzen ordenan edo higiezin edo auzo baten arrisku-alertetan.',
     neutralityDetail: 'OpenBarriok ez du ordainketa-pasabiderik, harpidetzarik, afiliazio-estekarik edo higiezinen publizitaterik. Herritarren sarbidea doakoa izango da beti.',
     costsTitle: 'Benetako azpiegitura-kostuak',
-    costsDesc: 'Lehenik kostu osoa erakusten dugu eta behean zerbitzukako banakapena, partida bakoitza egiaztatu ahal izateko. Ez dugu inoiz zifrarik asmatzen: zain daudenek egiaztatutako faktura itxaroten dute.',
+    costsDesc: 'Proiektua martxan mantentzearen benetako kostu osoa soilik argitaratzen dugu (ostatatzea, datu-basea, mapak eta domeinua). Ez dugu inoiz zifra estimatu edo asmaturik erakusten.',
     costsPlaceholderStatus: 'Benetako zenbatekoak argitaratzeko zain',
     costsUpdatedLabel: 'Egiaztatutako azken eguneratzea: {{date}}',
     totalMonthlyLabel: 'Hileroko guztizko estimatua',
