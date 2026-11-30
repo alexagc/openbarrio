@@ -9,6 +9,7 @@ import { AuditScoreBreakdown, RentalBenchmark } from '../types/audit.js';
 import { detectSubstandardHousingAlert } from '../types/substandard-housing.js';
 import { BuildingInspection } from '../types/building-inspection.js';
 import { SeismicHazard } from '../types/seismic.js';
+import { MunicipalSecurityData } from '../types/security.js';
 import { LayerKey, LayerStatusInfo, isLayerUsable } from '../types/data-status.js';
 import {
   PillarAvailability,
@@ -45,6 +46,7 @@ export interface BarrioScoreInput {
   buildingInspection?: Partial<BuildingInspection>;
   seismicHazard?: Partial<SeismicHazard>;
   pedestrianIsochrones?: Partial<PedestrianIsochrones>;
+  security?: Partial<MunicipalSecurityData>;
   layers?: Partial<Record<LayerKey, LayerStatusInfo>>;
 }
 
@@ -415,7 +417,13 @@ export function calculateBarrioScore(
   // 4. Environmental Dimension (0 - 100)
   const hasSica = isLayerPresent(layers, 'sica', Boolean(environment?.noise));
   const hasSnczi = isLayerPresent(layers, 'snczi', Boolean(environment?.floodRisk));
-  const hasAqi = isLayerPresent(layers, 'airQuality', Boolean(environment?.airQuality));
+  const aqiCandidate = environment?.airQuality;
+  const isAqiScoringEligible = Boolean(
+    aqiCandidate &&
+      aqiCandidate.informativeOnly !== true &&
+      aqiCandidate.resolution !== 'cams_grid_10km'
+  );
+  const hasAqi = isLayerPresent(layers, 'airQuality', isAqiScoringEligible);
 
   let acousticComfortScore = 0;
   if (hasSica && environment?.noise) {
@@ -590,6 +598,14 @@ export function calculateBarrioScore(
       risks.push('Parcel intersects with an officially cataloged environmental, heritage or scenic protection zone');
     }
 
+    if (urbanPlanning.outOfOrdinanceStatus === 'OUT_OF_ORDINANCE') {
+      urbanScore = Math.max(15, urbanScore - 20);
+      risks.push('Parcel or building explicitly flagged as out of urban ordinance (fuera de ordenación) in municipal planning registry');
+    } else if (urbanPlanning.outOfOrdinanceStatus === 'PARTIAL') {
+      urbanScore = Math.max(20, urbanScore - 10);
+      risks.push('Parcel or building flagged with partial out-of-ordinance status in municipal planning registry');
+    }
+
     if (urbanPlanning.isStressedHousingZone) {
       risks.push(
         'Located in an officially declared Stressed Housing Market Zone (Zona Tensionada) subject to MIVAU statutory rent caps'
@@ -627,8 +643,8 @@ export function calculateBarrioScore(
     }
     risks.push(
       layers?.urbanPlanning?.status === 'out_of_coverage'
-        ? 'Urban planning zoning not evaluated: outside municipal SIU coverage'
-        : 'Urban planning zoning not evaluated: MIVAU SIU source unavailable'
+        ? 'Urban planning zoning not evaluated: outside Madrid & Euskadi pilot coverage'
+        : 'Urban planning zoning not evaluated: municipal urban planning source unavailable'
     );
   }
 

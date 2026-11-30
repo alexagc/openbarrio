@@ -1,6 +1,6 @@
 # On-Site Visit Checklist Specification
 
-- **Methodology Version:** `2.1.0`
+- **Methodology Version:** `2.2.0`
 - **Source of Truth:** `packages/core/src/types/visit-checklist.ts`, `packages/core/src/checklist/generate-visit-checklist.ts`
 - **Design Principle:** 100% deterministic, zero-LLM rule engine. Identical `PropertyAuditReport`, `profile`, and injected `now` timestamp always produce byte-for-byte identical output.
 
@@ -18,7 +18,7 @@
 | `seismic_vulnerable` | `structural` | `seismic` | Pre-NCSE-94 vulnerability (`isVulnerableToSeismic`) or `ab >= 0.12g` / `HIGH` | `critical` (`>= 0.12g` & vulnerable) / `important` |
 | `vut_high_pressure` | `neighborhood` | `vut` | Tourist apartment ratio `vutRatioPct >= 3.0%` in census section | `critical` (`>= 8.0%`) / `important` (`>= 3.0%`) |
 | `capex_high` | `structural` | `catastro` | `capexRiskScore < 50`, `reserveFundAdequacy === 'deficit_severe'`, or `elevatorRisk` | `critical` (`< 40` / `deficit_severe`) / `important` |
-| `urban_planning_risk` | `legal` | `urbanPlanning` | `isProtectedLand`, `URBAN_UNCONSOLIDATED`, `RUSTIC_COMMON`, `RUSTIC_PROTECTED`, or `isStressedHousingZone` | `critical` (`isProtectedLand` / `RUSTIC_PROTECTED`) / `important` |
+| `urban_planning_risk` | `legal` | `urbanPlanning` | `isProtectedLand`, `URBAN_UNCONSOLIDATED`, `RUSTIC_COMMON`, `RUSTIC_PROTECTED`, `isStressedHousingZone`, or `outOfOrdinanceStatus` (`OUT_OF_ORDINANCE` / `PARTIAL`) | `critical` (`isProtectedLand` / `RUSTIC_PROTECTED` / `OUT_OF_ORDINANCE`) / `important` |
 | `age_old_building` | `structural` | `catastro` | Built building age `>= 50` years relative to injected `now` | `important` |
 | `cee_expired` | `energy` | `cee` | Official CEE `isExpired === true` (RD 390/2021) | `important` |
 | `cee_missing` | `energy` | `cee` | Built property with missing or estimated CEE when `cee` layer is `ok`/`stale` | `important` |
@@ -32,6 +32,7 @@ For every layer in `ALL_LAYER_KEYS` (except `reason === 'not_applicable'`):
 
 - **`unavailable`** or **`out_of_coverage`**: Always emits an `unverified_<layer>` verification item with concrete document/on-site check actions. Never omitted silently.
   - Critical layers (`sica`, `snczi`) emit `critical` severity.
+  - Informative-only context (`security`) emits `info` severity.
   - All other layers emit `important` severity.
 - **`stale`**: Always emits an `unverified_<layer>` verification item with snapshot age (`staleDays`) and currency verification prompt (`important` for critical layers, `info` for non-critical layers).
 
