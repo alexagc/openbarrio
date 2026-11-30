@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronUp, ChevronDown, Layers, Volume2, Droplets, TrendingUp, Footprints } from 'lucide-react';
+import { ChevronUp, ChevronDown, Layers, Volume2, Droplets, TrendingUp, Footprints, Landmark, Wind } from 'lucide-react';
 import { useTranslation } from '../i18n';
 
 export interface ActiveLayersState {
@@ -8,6 +8,8 @@ export interface ActiveLayersState {
   flood: boolean;
   income: boolean;
   isochrones: boolean;
+  planning?: boolean;
+  airQuality?: boolean;
 }
 
 interface CartographicLegendsHudProps {
@@ -26,7 +28,12 @@ export function CartographicLegendsHud({
 
   // If no thematic layers are active, hide HUD cleanly
   const hasThematicLayers =
-    activeLayers.income || activeLayers.noise || activeLayers.flood || activeLayers.isochrones;
+    activeLayers.income ||
+    activeLayers.noise ||
+    activeLayers.flood ||
+    activeLayers.isochrones ||
+    Boolean(activeLayers.planning) ||
+    Boolean(activeLayers.airQuality);
 
   if (!hasThematicLayers) return null;
 
@@ -213,6 +220,74 @@ export function CartographicLegendsHud({
                     {t('hud.isochrone15Min')}
                   </span>
                   <span className="font-mono text-outline">{t('hud.isochroneCivicLimit')}</span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 5. PLANEAMIENTO URBANÍSTICO PILOTO */}
+          {activeLayers.planning && (
+            <div className="space-y-1.5 animate-fade-in border-t border-outline-variant/40 pt-2.5">
+              <div className="flex items-center justify-between text-[11px] font-semibold text-on-surface">
+                <span className="flex items-center gap-1.5">
+                  <Landmark className="w-3 h-3 text-indigo-400" />
+                  {t('hud.planningTitle')}
+                </span>
+                <span className="text-[10px] font-mono text-outline">{t('hud.planningPilotScope')}</span>
+              </div>
+
+              <div className="space-y-1 text-[10px]">
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-sm bg-[#0ea5e9]" />
+                  <span>{t('hud.planningUrbanConsolidated')}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-sm bg-[#6366f1]" />
+                  <span>{t('hud.planningUrbanUnconsolidated')}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-sm bg-[#f59e0b]" />
+                  <span>{t('hud.planningDevelopable')}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-sm bg-[#10b981]" />
+                  <span>{t('hud.planningNonDevelopableProtected')}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-sm bg-[#84cc16]" />
+                  <span>{t('hud.planningNonDevelopableRural')}</span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 6. CALIDAD DEL AIRE (MITECO ICA) */}
+          {activeLayers.airQuality && (
+            <div className="space-y-1.5 animate-fade-in border-t border-outline-variant/40 pt-2.5">
+              <div className="flex items-center justify-between text-[11px] font-semibold text-on-surface">
+                <span className="flex items-center gap-1.5">
+                  <Wind className="w-3 h-3 text-teal-400" />
+                  {t('hud.airQualityTitle')}
+                </span>
+                <span className="text-[10px] font-mono text-outline">{t('hud.airQualityStationScope')}</span>
+              </div>
+
+              <div className="space-y-1 text-[10px]">
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#14b8a6]" />
+                  <span>{t('hud.airQualityGood')}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#22c55e]" />
+                  <span>{t('hud.airQualityFair')}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#f59e0b]" />
+                  <span>{t('hud.airQualityModerate')}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#ef4444]" />
+                  <span>{t('hud.airQualityPoor')}</span>
                 </div>
               </div>
             </div>

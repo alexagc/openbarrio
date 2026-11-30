@@ -6,9 +6,13 @@ export interface UseEnvironmentalLayersProps {
   showIneIncome: boolean;
   showMitecoNoise: boolean;
   showSncziFlood: boolean;
+  showUrbanPlanning?: boolean;
+  showAirQuality?: boolean;
   ineOpacity: number;
   noiseOpacity: number;
   floodOpacity: number;
+  planningOpacity?: number;
+  airQualityOpacity?: number;
 }
 
 /**
@@ -86,9 +90,13 @@ export function useEnvironmentalLayers({
   showIneIncome,
   showMitecoNoise,
   showSncziFlood,
+  showUrbanPlanning = false,
+  showAirQuality = false,
   ineOpacity,
   noiseOpacity,
   floodOpacity,
+  planningOpacity = 0.45,
+  airQualityOpacity = 0.9,
 }: UseEnvironmentalLayersProps) {
   useEffect(() => {
     if (!map) return;
@@ -209,6 +217,44 @@ export function useEnvironmentalLayers({
           );
         }
       }
+
+      // 4. Pilot Urban Planning PMTiles (Madrid & Basque Country)
+      if (map.getLayer('urban-planning-fill')) {
+        map.setLayoutProperty(
+          'urban-planning-fill',
+          'visibility',
+          showUrbanPlanning ? 'visible' : 'none'
+        );
+        if (showUrbanPlanning) {
+          map.setPaintProperty('urban-planning-fill', 'fill-opacity', planningOpacity);
+        }
+      }
+      if (map.getLayer('urban-planning-borders')) {
+        map.setLayoutProperty(
+          'urban-planning-borders',
+          'visibility',
+          showUrbanPlanning ? 'visible' : 'none'
+        );
+      }
+
+      // 5. MITECO Air Quality Station Markers (non-interpolated point resolution)
+      if (map.getLayer('air-quality-stations-halo')) {
+        map.setLayoutProperty(
+          'air-quality-stations-halo',
+          'visibility',
+          showAirQuality ? 'visible' : 'none'
+        );
+      }
+      if (map.getLayer('air-quality-stations-circle')) {
+        map.setLayoutProperty(
+          'air-quality-stations-circle',
+          'visibility',
+          showAirQuality ? 'visible' : 'none'
+        );
+        if (showAirQuality) {
+          map.setPaintProperty('air-quality-stations-circle', 'circle-opacity', airQualityOpacity);
+        }
+      }
     } catch {
       // Ignore during initial style compilation
     }
@@ -217,8 +263,12 @@ export function useEnvironmentalLayers({
     showIneIncome,
     showMitecoNoise,
     showSncziFlood,
+    showUrbanPlanning,
+    showAirQuality,
     ineOpacity,
     noiseOpacity,
     floodOpacity,
+    planningOpacity,
+    airQualityOpacity,
   ]);
 }

@@ -1,8 +1,8 @@
 import React from 'react';
-import { Footprints, Volume2, Waves, Sun } from 'lucide-react';
+import { Footprints, Volume2, Waves, Landmark, Wind, Sun } from 'lucide-react';
 import { useTranslation } from '../../i18n';
 
-export type ThematicLens = 'urban' | 'silence' | 'risks' | 'solar';
+export type ThematicLens = 'urban' | 'silence' | 'risks' | 'planning' | 'health' | 'solar';
 
 export interface ThematicLensSelectorProps {
   activeLens: ThematicLens;
@@ -13,9 +13,8 @@ export interface ThematicLensSelectorProps {
 interface LensDefinition {
   id: ThematicLens;
   labelKey: string;
-  defaultLabel: string;
+  descKey: string;
   icon: React.ComponentType<{ className?: string }>;
-  description: string;
   activeColor: string;
 }
 
@@ -23,33 +22,43 @@ const LENSES: LensDefinition[] = [
   {
     id: 'urban',
     labelKey: 'map.lensUrban',
-    defaultLabel: 'Vida Urbana',
+    descKey: 'map.lensUrbanDesc',
     icon: Footprints,
-    description: 'Servicios a 15 min, renta INE y parcela catastral',
     activeColor: 'bg-primary text-on-primary shadow-sm',
   },
   {
     id: 'silence',
     labelKey: 'map.lensSilence',
-    defaultLabel: 'Silencio',
+    descKey: 'map.lensSilenceDesc',
     icon: Volume2,
-    description: 'Mapa estratégico de ruido ambiental MITECO SICA',
     activeColor: 'bg-amber-500 text-slate-950 font-bold shadow-sm',
   },
   {
     id: 'risks',
     labelKey: 'map.lensRisks',
-    defaultLabel: 'Riesgos Naturales',
+    descKey: 'map.lensRisksDesc',
     icon: Waves,
-    description: 'Zonas inundables SNCZI y afección fluvial T=10..500',
     activeColor: 'bg-sky-500 text-slate-950 font-bold shadow-sm',
+  },
+  {
+    id: 'planning',
+    labelKey: 'map.lensPlanning',
+    descKey: 'map.lensPlanningDesc',
+    icon: Landmark,
+    activeColor: 'bg-indigo-500 text-white font-bold shadow-sm',
+  },
+  {
+    id: 'health',
+    labelKey: 'map.lensHealth',
+    descKey: 'map.lensHealthDesc',
+    icon: Wind,
+    activeColor: 'bg-teal-400 text-slate-950 font-bold shadow-sm',
   },
   {
     id: 'solar',
     labelKey: 'map.lensSolar3D',
-    defaultLabel: 'Luz 3D',
+    descKey: 'map.lensSolarDesc',
     icon: Sun,
-    description: 'Huella 3D y simulación solar con sombras en tiempo real',
     activeColor: 'bg-yellow-400 text-slate-950 font-bold shadow-sm',
   },
 ];
@@ -70,15 +79,16 @@ export const ThematicLensSelector: React.FC<ThematicLensSelectorProps> = ({
       {LENSES.map((lens) => {
         const Icon = lens.icon;
         const isActive = activeLens === lens.id;
-        const label = t(lens.labelKey) || lens.defaultLabel;
+        const label = t(lens.labelKey);
+        const description = t(lens.descKey);
         return (
           <button
             key={lens.id}
             type="button"
             data-testid={`lens-tab-${lens.id}`}
             onClick={() => onSelectLens(lens.id)}
-            title={lens.description}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full font-mono text-xs transition-all duration-150 cursor-pointer ${
+            title={description}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full font-mono text-xs transition-all duration-150 cursor-pointer shrink-0 ${
               isActive
                 ? lens.activeColor
                 : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/80'

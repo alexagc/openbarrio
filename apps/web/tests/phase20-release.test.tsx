@@ -103,7 +103,7 @@ describe('Phase 20: Release v1.0.0 — Radical Clarity & Features', () => {
   });
 
   describe('ThematicLensSelector Component', () => {
-    it('renders all 4 lenses with correct labels and triggers onSelectLens', () => {
+    it('renders all 6 lenses with correct labels and triggers onSelectLens', () => {
       const handleSelect = vi.fn();
       render(
         <ThematicLensSelector
@@ -116,6 +116,8 @@ describe('Phase 20: Release v1.0.0 — Radical Clarity & Features', () => {
       expect(screen.getByText('Vida Urbana')).toBeTruthy();
       expect(screen.getByText('Silencio')).toBeTruthy();
       expect(screen.getByText('Riesgos Naturales')).toBeTruthy();
+      expect(screen.getByText('Planeamiento')).toBeTruthy();
+      expect(screen.getByText('Salud')).toBeTruthy();
       expect(screen.getByText('Luz 3D')).toBeTruthy();
 
       // Click Silencio lens
@@ -125,6 +127,14 @@ describe('Phase 20: Release v1.0.0 — Radical Clarity & Features', () => {
       // Click Riesgos Naturales lens
       fireEvent.click(screen.getByTestId('lens-tab-risks'));
       expect(handleSelect).toHaveBeenCalledWith('risks');
+
+      // Click Planeamiento lens
+      fireEvent.click(screen.getByTestId('lens-tab-planning'));
+      expect(handleSelect).toHaveBeenCalledWith('planning');
+
+      // Click Salud lens
+      fireEvent.click(screen.getByTestId('lens-tab-health'));
+      expect(handleSelect).toHaveBeenCalledWith('health');
 
       // Click Luz 3D lens
       fireEvent.click(screen.getByTestId('lens-tab-solar'));

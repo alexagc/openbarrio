@@ -262,6 +262,21 @@ export function SourcesStatusView() {
                               {t('sourcesStatus.noteBroadband')}
                             </p>
                           )}
+                          {src.key === 'urbanPlanning' && (
+                            <p className="font-body text-[11px] font-normal text-on-surface-variant mt-1 max-w-md leading-snug">
+                              {t('sourcesStatus.noteUrbanPlanning')}
+                            </p>
+                          )}
+                          {src.key === 'security' && (
+                            <p className="font-body text-[11px] font-normal text-on-surface-variant mt-1 max-w-md leading-snug">
+                              {t('sourcesStatus.noteSecurity')}
+                            </p>
+                          )}
+                          {src.key === 'airQuality' && (
+                            <p className="font-body text-[11px] font-normal text-on-surface-variant mt-1 max-w-md leading-snug">
+                              {t('sourcesStatus.noteAirQuality')}
+                            </p>
+                          )}
                         </th>
                         <td className="px-4 py-3.5">
                           <span

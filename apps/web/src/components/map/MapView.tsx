@@ -12,10 +12,13 @@ import {
   Waves,
   TrendingUp,
   Footprints,
+  Landmark,
+  Wind,
   Sun,
 } from 'lucide-react';
 import { ExtendedAuditReport } from '../../services/api.client';
 import { wgs84ToUtm30n, createGeodesicCircle, escapeHtml } from '../../utils/geo';
+import { useTranslation } from '../../i18n';
 import { SolarSimulationHud } from './SolarSimulationHud';
 import { useMapLibre, BasemapType } from './hooks/useMapLibre';
 import { useCadastralLayers } from './hooks/useCadastralLayers';
@@ -31,6 +34,16 @@ import { trackAnalyticsEvent } from '../../analytics';
 
 // Export geodesic utilities for backward compatibility
 export { wgs84ToUtm30n, createGeodesicCircle, escapeHtml };
+
+/**
+ * Checks whether coordinates fall inside the Comunidad de Madrid or Euskadi
+ * urban planning WFS/INSPIRE pilot bounding boxes.
+ */
+export function isInsideUrbanPlanningPilot(lat: number, lon: number): boolean {
+  const inMadrid = lat >= 39.85 && lat <= 41.18 && lon >= -4.60 && lon <= -3.05;
+  const inEuskadi = lat >= 42.45 && lat <= 43.46 && lon >= -3.45 && lon <= -1.72;
+  return inMadrid || inEuskadi;
+}
 
 export interface MapViewProps {
   selectedCoords?: { lat: number; lon: number };
@@ -66,6 +79,7 @@ export function MapView({
   isDragging = false,
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const { t } = useTranslation();
   const [isMapDragging, setIsMapDragging] = useState(false);
 
   // Basemap & Thematic Layer States
@@ -76,6 +90,8 @@ export function MapView({
   const [showMitecoNoise, setShowMitecoNoise] = useState<boolean>(false);
   const [showSncziFlood, setShowSncziFlood] = useState<boolean>(false);
   const [showIsochrones, setShowIsochrones] = useState<boolean>(true);
+  const [showUrbanPlanning, setShowUrbanPlanning] = useState<boolean>(false);
+  const [showAirQuality, setShowAirQuality] = useState<boolean>(false);
 
   // Auto-activate lens according to property typology (Decision A2)
   useEffect(() => {
@@ -93,6 +109,8 @@ export function MapView({
         setShowMitecoNoise(false);
         setShowIneIncome(false);
         setShowIsochrones(false);
+        setShowUrbanPlanning(false);
+        setShowAirQuality(false);
         setIs3DMode(false);
       }
     }
@@ -107,6 +125,8 @@ export function MapView({
       setShowCatastroWms(true);
       setShowMitecoNoise(false);
       setShowSncziFlood(false);
+      setShowUrbanPlanning(false);
+      setShowAirQuality(false);
       setIs3DMode(false);
     } else if (lens === 'silence') {
       setShowMitecoNoise(true);
@@ -114,6 +134,8 @@ export function MapView({
       setShowIneIncome(false);
       setShowSncziFlood(false);
       setShowIsochrones(false);
+      setShowUrbanPlanning(false);
+      setShowAirQuality(false);
       setIs3DMode(false);
     } else if (lens === 'risks') {
       setShowSncziFlood(true);
@@ -121,6 +143,26 @@ export function MapView({
       setShowIneIncome(false);
       setShowMitecoNoise(false);
       setShowIsochrones(false);
+      setShowUrbanPlanning(false);
+      setShowAirQuality(false);
+      setIs3DMode(false);
+    } else if (lens === 'planning') {
+      setShowUrbanPlanning(true);
+      setShowCatastroWms(true);
+      setShowIneIncome(false);
+      setShowMitecoNoise(false);
+      setShowSncziFlood(false);
+      setShowIsochrones(false);
+      setShowAirQuality(false);
+      setIs3DMode(false);
+    } else if (lens === 'health') {
+      setShowAirQuality(true);
+      setShowCatastroWms(true);
+      setShowIneIncome(false);
+      setShowMitecoNoise(false);
+      setShowSncziFlood(false);
+      setShowIsochrones(false);
+      setShowUrbanPlanning(false);
       setIs3DMode(false);
     } else if (lens === 'solar') {
       setIs3DMode(true);
@@ -128,6 +170,8 @@ export function MapView({
       setShowIsochrones(false);
       setShowMitecoNoise(false);
       setShowSncziFlood(false);
+      setShowUrbanPlanning(false);
+      setShowAirQuality(false);
       setIsSolarHudOpen(true);
     }
   }, []);
@@ -214,14 +258,61 @@ export function MapView({
     showIneIncome,
     showMitecoNoise,
     showSncziFlood,
+    showUrbanPlanning,
+    showAirQuality,
     ineOpacity,
     noiseOpacity,
     floodOpacity,
   });
 
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!showAirQuality || !map || typeof map.getSource !== 'function') return;
+    const source = map.getSource('air-quality-stations-source') as
+      | { setData?: (data: unknown) => void }
+      | undefined;
+    if (!source || typeof source.setData !== 'function') return;
+
+    const tilesBase = (
+      import.meta.env.VITE_TILES_URL ||
+      `${(import.meta.env.VITE_API_URL || '').replace(/\/$/, '')}/api/v1/tiles`
+    ).replace(/\/$/, '');
+
+    let cancelled = false;
+    fetch(`${tilesBase}/air_quality_stations.geojson`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((geojson) => {
+        if (!cancelled && geojson && geojson.type === 'FeatureCollection') {
+          source.setData?.(geojson);
+        }
+      })
+      .catch(() => {
+        // Non-blocking fallback when stations GeoJSON is unavailable in dev
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [showAirQuality]);
+
   const activeThematicLayersCount = useMemo(() => {
-    return [showCatastroWms, showIneIncome, showMitecoNoise, showSncziFlood, showIsochrones].filter(Boolean).length;
-  }, [showCatastroWms, showIneIncome, showMitecoNoise, showSncziFlood, showIsochrones]);
+    return [
+      showCatastroWms,
+      showIneIncome,
+      showMitecoNoise,
+      showSncziFlood,
+      showIsochrones,
+      showUrbanPlanning,
+      showAirQuality,
+    ].filter(Boolean).length;
+  }, [
+    showCatastroWms,
+    showIneIncome,
+    showMitecoNoise,
+    showSncziFlood,
+    showIsochrones,
+    showUrbanPlanning,
+    showAirQuality,
+  ]);
 
   const handleSolarChange = useCallback(
     (solar: { azimuth: number; altitude: number; directRadiationWm2: number; season: SeasonPreset; timeMinutes: number }) => {
@@ -407,6 +498,42 @@ export function MapView({
                   {showIsochrones ? '5/10/15m' : 'Inactivo'}
                 </span>
               </label>
+
+              <label className="flex items-center justify-between p-1.5 rounded bg-surface-container hover:bg-surface-container-high transition-colors cursor-pointer border border-indigo-500/30">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={showUrbanPlanning}
+                    onChange={(e) => setShowUrbanPlanning(e.target.checked)}
+                    className="rounded-sm bg-surface-container-lowest border-outline-variant text-indigo-400 focus:ring-0 w-3.5 h-3.5 cursor-pointer"
+                  />
+                  <span className="text-[11px] text-on-surface font-sans font-medium flex items-center gap-1">
+                    <Landmark className="w-3 h-3 text-indigo-400" />
+                    <span>{t('map.lensPlanning')}</span>
+                  </span>
+                </div>
+                <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-surface-variant text-outline">
+                  {showUrbanPlanning ? '3.02%' : 'Off'}
+                </span>
+              </label>
+
+              <label className="flex items-center justify-between p-1.5 rounded bg-surface-container hover:bg-surface-container-high transition-colors cursor-pointer border border-teal-500/30">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={showAirQuality}
+                    onChange={(e) => setShowAirQuality(e.target.checked)}
+                    className="rounded-sm bg-surface-container-lowest border-outline-variant text-teal-400 focus:ring-0 w-3.5 h-3.5 cursor-pointer"
+                  />
+                  <span className="text-[11px] text-on-surface font-sans font-medium flex items-center gap-1">
+                    <Wind className="w-3 h-3 text-teal-400" />
+                    <span>{t('map.lensHealth')}</span>
+                  </span>
+                </div>
+                <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-surface-variant text-outline">
+                  {showAirQuality ? 'ICA' : 'Off'}
+                </span>
+              </label>
             </div>
           </div>
         )}
@@ -419,6 +546,17 @@ export function MapView({
           onSelectLens={handleSelectLens}
         />
       </div>
+
+      {/* Out-of-pilot banner when inspecting Urban Planning outside Madrid / Basque Country */}
+      {activeLens === 'planning' && !isInsideUrbanPlanningPilot(activeLat, activeLon) && (
+        <div
+          data-testid="planning-pilot-coverage-banner"
+          onClick={(e) => e.stopPropagation()}
+          className="absolute top-14 left-1/2 -translate-x-1/2 z-30 max-w-md px-3 py-1.5 rounded-lg bg-surface-container/95 backdrop-blur-md border border-indigo-400/40 text-[11px] font-mono text-on-surface shadow-lg text-center"
+        >
+          {t('map.planningOutOfPilotBanner')}
+        </div>
+      )}
 
       {/* Map Controls (Top-Right Desktop & Mobile FABs) */}
       <MapControls
@@ -456,6 +594,8 @@ export function MapView({
           flood: showSncziFlood,
           income: showIneIncome,
           isochrones: showIsochrones,
+          planning: showUrbanPlanning,
+          airQuality: showAirQuality,
         }}
         defaultCollapsed={true}
       />
