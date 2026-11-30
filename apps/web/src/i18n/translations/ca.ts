@@ -23,7 +23,7 @@ export const ca: TranslationSchema = {
     extension: 'Extensió Portals',
     principles: 'Metodologia Cívica',
     github: 'GitHub',
-    version: 'v1.6.0',
+    version: 'v1.7.0',
     openMap: 'Veure Mapa Interactiu',
     tools: 'Eines',
     toolsSurface: 'Comprovar Metres',
@@ -1053,7 +1053,7 @@ export const ca: TranslationSchema = {
     legalAndBiasTitle: 'Base Legal, Biaix de Mesurament i Extensió',
     legalBasisText: 'Base legal: art. 22.2 LSSI-CE / ePrivacy i art. 6.1.a RGPD per a l’identificador local aleatori de 14 dies; agregats diaris anònims sense vincle entre visites sense consentiment.',
     biasDisclosureText: 'Biaix de mesurament documentat: en ser opt-in estricte, els dispositius que rebutgen el consentiment no aporten recurrència a 14 dies i només sumen comptadors diaris anònims.',
-    extensionScopeText: 'L’extensió de navegador Chrome MV3 no emet cap analítica a la v1.6.0 per evitar permisos addicionals.',
+    extensionScopeText: 'L’extensió de navegador Chrome MV3 no emet cap analítica a la v1.7.0 per evitar permisos addicionals.',
   },
   pwa: {
     notificationsRegionAria: 'Notificacions de l’aplicació',

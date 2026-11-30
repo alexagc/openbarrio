@@ -10,11 +10,11 @@
 * Never make live outbound network requests inside unit tests.
 
 ## 3. Local Test Execution with Docker
-Before submitting pull requests, run all tests and lint checks in the containerized environment (v1.6.0 verified at **752/752 tests** across **106 test files** and **0 ESLint warnings**):
+Before submitting pull requests, run all tests and lint checks in the containerized environment (v1.7.0 verified at **775/775 tests** across **109 test files** and **0 ESLint warnings**):
 * `make docker-test` or `docker compose run --rm openbarrio pnpm test`
 * `make docker-lint` or `docker compose run --rm openbarrio pnpm lint` (`eslint . --max-warnings=0`)
 * Package-specific testing:
-  - Core: `docker compose run --rm openbarrio pnpm --filter @openbarrio/core test` (22 files, 196 tests)
-  - API: `docker compose run --rm openbarrio pnpm --filter @openbarrio/api test` (30 files, 216 tests)
-  - Web: `docker compose run --rm openbarrio pnpm --filter @openbarrio/web test` (44 files, 254 tests)
-  - Extension: `docker compose run --rm openbarrio pnpm --filter @openbarrio/extension test` (10 files, 86 tests)
+  - Core: `docker compose run --rm openbarrio pnpm --filter @openbarrio/core test` (23 files, 203 tests)
+  - API: `docker compose run --rm openbarrio pnpm --filter @openbarrio/api test` (31 files, 220 tests)
+  - Web: `docker compose run --rm openbarrio pnpm --filter @openbarrio/web test` (45 files, 265 tests)
+  - Extension: `docker compose run --rm openbarrio pnpm --filter @openbarrio/extension test` (10 files, 87 tests)

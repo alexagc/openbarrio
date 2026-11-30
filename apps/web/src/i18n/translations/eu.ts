@@ -23,7 +23,7 @@ export const eu: TranslationSchema = {
     extension: 'Atarien Luzapena',
     principles: 'Metodologia Zibikoa',
     github: 'GitHub',
-    version: 'v1.6.0',
+    version: 'v1.7.0',
     openMap: 'Ikusi Mapa Interaktiboa',
     tools: 'Tresnak',
     toolsSurface: 'Metroak Egiaztatu',
@@ -1050,7 +1050,7 @@ export const eu: TranslationSchema = {
     legalAndBiasTitle: 'Lege Oinarria, Neurketa Alborapena eta Luzapena',
     legalBasisText: 'Lege oinarria: LSSI-CE 22.2 art. / ePrivacy eta RGPD 6.1.a art. 14 eguneko tokiko ausazko identifikatzailearentzat; baimenik gabe, loturarik gabeko eguneroko kontagailu anonimoak soilik.',
     biasDisclosureText: 'Dokumentatutako neurketa-alborapena: opt-in zorrotza denez, baimena baztertzen duten gailuek ez dute 14 eguneko itzulerarik ematen eta eguneroko kontagailu anonimoetan soilik zenbatzen dira.',
-    extensionScopeText: 'Chrome MV3 nabigatzaile-luzapenak ez du analitikarik bidaltzen v1.6.0 bertsioan baimen gehigarririk ez eskatzeko.',
+    extensionScopeText: 'Chrome MV3 nabigatzaile-luzapenak ez du analitikarik bidaltzen v1.7.0 bertsioan baimen gehigarririk ez eskatzeko.',
   },
   pwa: {
     notificationsRegionAria: 'Aplikazioaren jakinarazpenak',

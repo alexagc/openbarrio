@@ -5,6 +5,27 @@ All notable changes to the **OpenBarrio** platform are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0] - 2026-11-30 ("Territorio profundo")
+
+### Added
+- **Official Source Verification & Research (`docs/research/v1.7.0-sources.md`)**:
+  - Verified service endpoints, reuse licenses, formats, and real geographic coverage before implementation: Comunidad de Madrid (IDEM WFS `UsoDelSuelo:VPLA_V_CLASIFICACION_REF_25` / `ORDENANZA_REF_25` + Madrid Capital SIGMA ArcGIS `02_CLASIFICACION_SUELO`, `CC BY 4.0`), Euskadi (GeoEuskadi `UDALPLAN_2024_10000_ETRS89`, `CC BY 4.0`), Ministerio del Interior SEC (`09006.csv_bdsc`, `09005.csv_bdsc`, `09004.csv_bdsc`, `1509012.csv_bdsc`, Ley 37/2007), and MITECO Official Air Quality Network (`783` stations) + optional Copernicus CAMS `0.1°` regional grid.
+  - Explicitly documented **discarded sources**: Open-Meteo Air Quality (`CC BY-NC 4.0` non-commercial restriction) and incompatible municipal local-police district spreadsheets (e.g., Madrid municipal administrative logs vs. Penal Code SEC offenses).
+- **Autonomous DuckDB Spatial ETL & D1 Migration `0013` (`packages/etl`, `apps/api/migrations`, `.github/workflows/data-pipeline.yml`)**:
+  - Added D1 migration `apps/api/migrations/0013_v170_deep_territory.sql` (`urban_planning_zones`, `municipal_security_stats`, `provincial_rural_security_stats`, `air_quality_stations`, `air_quality_cams_grid`, `layer_coverage_metadata`) plus R2 `urban_planning.pmtiles` and `air_quality_stations.geojson`.
+  - Added `process_urban_planning.py`, `process_mir_security.py`, and `process_air_quality.py`, extended `export_open_data_parquet.py` with `air_quality_aqi` and `security_offenses_per_1000`, and wired `etl-deep-territory` + consolidated `deep_territory_v170` dispatch input into `.github/workflows/data-pipeline.yml`.
+- **Typed 16-Layer Contracts & BarrioScore `v2.2.0` (`@openbarrio/core`, `apps/api`)**:
+  - Added `MunicipalSecurityDataSchema`, `'security'` to `ALL_LAYER_KEYS` (`16` layers), measured national coverage constants (`URBAN_PLANNING_PILOT_COVERAGE_PCT = 3.02`, `SECURITY_MUNICIPAL_COVERAGE_PCT = 5.3`, `AIR_QUALITY_STATION_COVERAGE_PCT = 41.2`), and explicit optional fields on `UrbanPlanningDataSchema` (`pilotRegion`, `outOfOrdinanceStatus`, `municipalityOfficialNotice`) and `AirQualityDataSchema` (`resolution`, `stationDistanceMeters`, `informativeOnly`).
+  - Elevated `METHODOLOGY_VERSION` to `'2.2.0'`: urban planning scores only inside verified pilot polygons (`outOfOrdinanceStatus` `-10` partial / `-20` full solely when declared in source), non-interpolated MITECO stations `<= 15 km` keep their `15%` environmental subweight while CAMS `10x10 km` is `informativeOnly` (`0` weight), and citizen security strictly carries `0` score weight.
+  - Added `D1SecurityProvider` / `MockSecurityProvider`, updated `D1UrbanPlanningProvider` (retiring legacy Catastro heuristics outside pilot with honest `out_of_coverage`) and `D1AirQualityProvider` (`station_point <= 15 km` without interpolation or CAMS grid fallback).
+- **Web Lenses, Non-Stigmatizing Cards, 5-Language i18n & Extension Pills (`apps/web`, `apps/extension`)**:
+  - Added 2 map lenses (`Planeamiento`, `Salud`) in `ThematicLensSelector`, MapLibre PMTiles/station layers, out-of-pilot HUD notice (`planning-pilot-coverage-banner`), and zero map visualization for `security`.
+  - Shipped `UrbanPlanningCard.tsx` (mandatory *Ayuntamiento* statutory disclaimer, conditional `outOfOrdinanceStatus`), `MunicipalSecurityCard.tsx` (strictly neutral `slate`/`sky` design with zero traffic-light classes, multi-year trend, CCAA/national comparisons, rural `provincial_rural_remainder` explanation, and granularity limitations), and `AirQualityHealthCard.tsx`, plus `/estado-fuentes`, `/metodologia`, and `CertifiedPdfReport.tsx` integration across `es`, `en`, `ca`, `gl`, `eu`.
+  - Added compact `URB` and `ICA` pills to the Chrome Extension MV3 card while excluding decontextualized crime metrics.
+
+### Changed
+- **Monorepo Release Elevation**: Elevated all workspace manifests, OpenAPI metadata, UI version strings, PWA Service Worker `APP_VERSION` (`ob-shell-v1.7.0`), Chrome Extension MV3 `manifest.json`, `BUNDLED_PORTAL_SELECTORS`, and store bundle `apps/extension/openbarrio-extension-v1.7.0.zip` (`79.62 KB`) to `1.7.0`. Full Docker verification passes with **775/775 tests** across **109 test files** and **0 ESLint warnings**.
+
 ## [1.6.0] - 2026-11-29 ("Sostenibilidad y transparencia")
 
 ### Added

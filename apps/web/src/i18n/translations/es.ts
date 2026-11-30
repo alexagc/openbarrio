@@ -23,7 +23,7 @@ export const es: TranslationSchema = {
     extension: 'Extensión Portales',
     principles: 'Metodología Cívica',
     github: 'GitHub',
-    version: 'v1.6.0',
+    version: 'v1.7.0',
     openMap: 'Ver Mapa Interactivo',
     tools: 'Herramientas',
     toolsSurface: 'Comprobar Metros',
@@ -1053,7 +1053,7 @@ export const es: TranslationSchema = {
     legalAndBiasTitle: 'Base Legal, Sesgo de Medición y Extensión',
     legalBasisText: 'Base legal: art. 22.2 LSSI-CE / ePrivacy y art. 6.1.a RGPD para el identificador local aleatorio de 14 días; agregados diarios anónimos sin vínculo entre visitas cuando no existe consentimiento.',
     biasDisclosureText: 'Sesgo de medición documentado: al ser opt-in estricto, los dispositivos que rechazan el consentimiento no aportan recurrencia a 14 días y solo suman contadores diarios anónimos.',
-    extensionScopeText: 'La extensión de navegador Chrome MV3 no emite analítica alguna en v1.6.0 para evitar permisos adicionales.',
+    extensionScopeText: 'La extensión de navegador Chrome MV3 no emite analítica alguna en v1.7.0 para evitar permisos adicionales.',
   },
   pwa: {
     notificationsRegionAria: 'Notificaciones de la aplicación',

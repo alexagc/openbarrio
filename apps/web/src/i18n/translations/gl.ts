@@ -23,7 +23,7 @@ export const gl: TranslationSchema = {
     extension: 'Extensión Portais',
     principles: 'Metodoloxía Cívica',
     github: 'GitHub',
-    version: 'v1.6.0',
+    version: 'v1.7.0',
     openMap: 'Ver Mapa Interactivo',
     tools: 'Ferramentas',
     toolsSurface: 'Comprobar Metros',
@@ -1050,7 +1050,7 @@ export const gl: TranslationSchema = {
     legalAndBiasTitle: 'Base Legal, Sesgo de Medición e Extensión',
     legalBasisText: 'Base legal: art. 22.2 LSSI-CE / ePrivacy e art. 6.1.a RXPD para o identificador local aleatorio de 14 días; agregados diarios anónimos sen vínculo entre visitas cando non hai consentimento.',
     biasDisclosureText: 'Sesgo de medición documentado: ao ser opt-in estrito, os dispositivos que rexeitan o consentimento non achegan recorrencia a 14 días e só suman contadores diarios anónimos.',
-    extensionScopeText: 'A extensión de navegador Chrome MV3 non emite analítica ningunha na v1.6.0 para evitar permisos adicionais.',
+    extensionScopeText: 'A extensión de navegador Chrome MV3 non emite analítica ningunha na v1.7.0 para evitar permisos adicionais.',
   },
   pwa: {
     notificationsRegionAria: 'Notificacións da aplicación',
