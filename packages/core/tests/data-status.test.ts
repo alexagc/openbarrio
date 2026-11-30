@@ -30,10 +30,10 @@ describe('Data Status & Typed LayerResult Contracts', () => {
     expect(STALE_MAX_DAYS).toBe(365);
     expect(BROADBAND_STALE_MAX_DAYS).toBe(2190);
     expect(CRITICAL_LAYER_KEYS).toEqual(['sica', 'snczi']);
-    expect(ALL_LAYER_KEYS).toHaveLength(15);
+    expect(ALL_LAYER_KEYS).toHaveLength(16);
   });
 
-  it('restricts the 2190-day staleness exception strictly to broadband while keeping 365 days for all other 14 layers', () => {
+  it('restricts the 2190-day staleness exception strictly to broadband while keeping 365 days for all other 15 layers', () => {
     for (const key of ALL_LAYER_KEYS) {
       if (key === 'broadband') {
         expect(getStaleMaxDaysForLayer(key)).toBe(2190);

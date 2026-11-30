@@ -16,6 +16,7 @@ import { BuildingInspectionSchema } from './building-inspection.js';
 import { SeismicHazardSchema } from './seismic.js';
 import { TransitAccessibilitySchema } from './transit.js';
 import { BroadbandCoverageSchema } from './broadband.js';
+import { MunicipalSecurityDataSchema } from './security.js';
 import { LayerStatusInfoSchema } from './data-status.js';
 import {
   AuditCoverageSchema,
@@ -104,6 +105,7 @@ export const PropertyAuditReportSchema = Type.Object({
   pedestrianIsochrones: Type.Optional(PedestrianIsochronesSchema),
   transit: Type.Optional(TransitAccessibilitySchema),
   broadband: Type.Optional(BroadbandCoverageSchema),
+  security: Type.Optional(MunicipalSecurityDataSchema),
 });
 
 export type AuditSubscores = Static<typeof AuditSubscoresSchema>;

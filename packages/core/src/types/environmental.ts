@@ -42,13 +42,26 @@ export const FloodRiskDataSchema = Type.Object({
   isInPreferentialFlowZone: Type.Boolean(),
 });
 
+export const AirQualityResolutionSchema = Type.Union([
+  Type.Literal('station_point'),
+  Type.Literal('cams_grid_10km'),
+]);
+
 export const AirQualityDataSchema = Type.Object({
   aqiIndex: Type.Number({ minimum: 0, maximum: 500, description: 'European Air Quality Index' }),
   category: AirQualityCategorySchema,
-  stationName: Type.String({ description: 'Monitoring station name' }),
+  stationName: Type.String({ description: 'Monitoring station or regional grid cell name' }),
+  stationCode: Type.Optional(Type.String()),
+  stationDistanceMeters: Type.Optional(Type.Number({ minimum: 0 })),
+  resolution: Type.Optional(AirQualityResolutionSchema),
+  sourceDate: Type.Optional(Type.String()),
+  maxRepresentativenessMeters: Type.Optional(Type.Number({ minimum: 0 })),
+  informativeOnly: Type.Optional(Type.Boolean()),
   no2MicrogramsM3: Type.Optional(Type.Number()),
   pm25MicrogramsM3: Type.Optional(Type.Number()),
   pm10MicrogramsM3: Type.Optional(Type.Number()),
+  o3MicrogramsM3: Type.Optional(Type.Number()),
+  so2MicrogramsM3: Type.Optional(Type.Number()),
 });
 
 export const EnvironmentalDataSchema = Type.Object({
@@ -61,6 +74,7 @@ export type NoiseLevelCategory = Static<typeof NoiseLevelCategorySchema>;
 export type PredominantNoiseSource = Static<typeof PredominantNoiseSourceSchema>;
 export type FloodRiskLevel = Static<typeof FloodRiskLevelSchema>;
 export type AirQualityCategory = Static<typeof AirQualityCategorySchema>;
+export type AirQualityResolution = Static<typeof AirQualityResolutionSchema>;
 export type NoiseData = Static<typeof NoiseDataSchema>;
 export type FloodRiskData = Static<typeof FloodRiskDataSchema>;
 export type AirQualityData = Static<typeof AirQualityDataSchema>;

@@ -134,6 +134,22 @@ export const OPEN_DATA_DEFAULT_COLUMNS: OpenDataColumnAttribution[] = [
     license: 'Public Open Data (SETELECO/CNMC)',
     unit: '%',
   },
+  {
+    column: 'air_quality_aqi',
+    labelKey: 'openData.colAirQualityAqi',
+    source: 'MITECO Red Oficial de Calidad del Aire (ICA)',
+    sourceDate: 'manifest-driven',
+    license: 'MITECO Open Data (Ley 37/2007 RISP)',
+    unit: 'ICA',
+  },
+  {
+    column: 'security_offenses_per_1000',
+    labelKey: 'openData.colSecurityRate',
+    source: 'Ministerio del Interior — Portal Estadístico de Criminalidad (SEC, >20k hab.)',
+    sourceDate: 'manifest-driven',
+    license: 'MIR Open Reuse (Ley 37/2007 / RD 1495/2011)',
+    unit: 'per 1,000 hab.',
+  },
 ];
 
 function escapeCsvCell(value: unknown): string {

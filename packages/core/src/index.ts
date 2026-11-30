@@ -5,6 +5,7 @@ export * from './types/connectivity.js';
 export * from './types/transit.js';
 export * from './types/broadband.js';
 export * from './types/urban-planning.js';
+export * from './types/security.js';
 export * from './types/capex.js';
 export * from './types/energy.js';
 export * from './types/market.js';
