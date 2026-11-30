@@ -76,6 +76,19 @@ export interface ExtensionTranslations {
   viewFullAudit: string;
   errorFallback: string;
   searchManually: string;
+  pillPlanningPrefix: string;
+  pillPlanningUrban: string;
+  pillPlanningDevelopable: string;
+  pillPlanningRustic: string;
+  pillPlanningOutOfOrdinance: string;
+  pillPlanningOutOfPilot: string;
+  pillAirPrefix: string;
+  pillAirGood: string;
+  pillAirFair: string;
+  pillAirModerate: string;
+  pillAirPoor: string;
+  pillAirCamsInfo: string;
+  pillAirOutOfCoverage: string;
 }
 
 const ES: ExtensionTranslations = {
@@ -154,6 +167,19 @@ const ES: ExtensionTranslations = {
   viewFullAudit: 'Ver Auditoría Completa en OpenBarrio Web ↗',
   errorFallback: 'No se pudieron sincronizar los datos de Catastro automáticamente para este anuncio.',
   searchManually: 'Buscar manualmente en OpenBarrio Web ↗',
+  pillPlanningPrefix: 'URB',
+  pillPlanningUrban: 'Urbano',
+  pillPlanningDevelopable: 'Urbanizable',
+  pillPlanningRustic: 'No urbanizable',
+  pillPlanningOutOfOrdinance: 'Fuera ord.',
+  pillPlanningOutOfPilot: 'Fuera piloto (3,02%)',
+  pillAirPrefix: 'ICA',
+  pillAirGood: 'Buena',
+  pillAirFair: 'Raz. buena',
+  pillAirModerate: 'Regular',
+  pillAirPoor: 'Desfavorable',
+  pillAirCamsInfo: 'CAMS 10km (info)',
+  pillAirOutOfCoverage: '>15km S/C',
 };
 
 const EN: ExtensionTranslations = {
@@ -232,6 +258,19 @@ const EN: ExtensionTranslations = {
   viewFullAudit: 'View Full Audit on OpenBarrio Web ↗',
   errorFallback: 'Could not automatically synchronize Cadastre data for this listing.',
   searchManually: 'Search manually on OpenBarrio Web ↗',
+  pillPlanningPrefix: 'PLAN',
+  pillPlanningUrban: 'Urban',
+  pillPlanningDevelopable: 'Developable',
+  pillPlanningRustic: 'Rural',
+  pillPlanningOutOfOrdinance: 'Out-of-ord.',
+  pillPlanningOutOfPilot: 'Outside pilot (3.02%)',
+  pillAirPrefix: 'AQI',
+  pillAirGood: 'Good',
+  pillAirFair: 'Fair',
+  pillAirModerate: 'Moderate',
+  pillAirPoor: 'Poor',
+  pillAirCamsInfo: 'CAMS 10km (info)',
+  pillAirOutOfCoverage: '>15km OOC',
 };
 
 const CA: ExtensionTranslations = {
@@ -310,6 +349,19 @@ const CA: ExtensionTranslations = {
   viewFullAudit: 'Veure Auditoria Completa a OpenBarrio Web ↗',
   errorFallback: 'No s’han pogut sincronitzar automàticament les dades del Cadastre.',
   searchManually: 'Cercar manualment a OpenBarrio Web ↗',
+  pillPlanningPrefix: 'URB',
+  pillPlanningUrban: 'Urbà',
+  pillPlanningDevelopable: 'Urbanitzable',
+  pillPlanningRustic: 'No urbanitzable',
+  pillPlanningOutOfOrdinance: 'Fora d’ord.',
+  pillPlanningOutOfPilot: 'Fora pilot (3,02%)',
+  pillAirPrefix: 'ICA',
+  pillAirGood: 'Bona',
+  pillAirFair: 'Raon. bona',
+  pillAirModerate: 'Regular',
+  pillAirPoor: 'Desfavorable',
+  pillAirCamsInfo: 'CAMS 10km (info)',
+  pillAirOutOfCoverage: '>15km S/C',
 };
 
 const GL: ExtensionTranslations = {
@@ -388,6 +440,19 @@ const GL: ExtensionTranslations = {
   viewFullAudit: 'Ver Auditoría Completa en OpenBarrio Web ↗',
   errorFallback: 'Non se puideron sincronizar automaticamente os datos de Catastro para este anuncio.',
   searchManually: 'Buscar manualmente en OpenBarrio Web ↗',
+  pillPlanningPrefix: 'URB',
+  pillPlanningUrban: 'Urbano',
+  pillPlanningDevelopable: 'Urbanizable',
+  pillPlanningRustic: 'Non urbanizable',
+  pillPlanningOutOfOrdinance: 'Fóra de ord.',
+  pillPlanningOutOfPilot: 'Fóra piloto (3,02%)',
+  pillAirPrefix: 'ICA',
+  pillAirGood: 'Boa',
+  pillAirFair: 'Raz. boa',
+  pillAirModerate: 'Regular',
+  pillAirPoor: 'Desfavorable',
+  pillAirCamsInfo: 'CAMS 10km (info)',
+  pillAirOutOfCoverage: '>15km S/C',
 };
 
 const EU: ExtensionTranslations = {
@@ -466,6 +531,19 @@ const EU: ExtensionTranslations = {
   viewFullAudit: 'Ikusi Ikuskaritza Osoa OpenBarrio Webean ↗',
   errorFallback: 'Ezin izan dira iragarki honen Katastro datuak automatikoki sinkronizatu.',
   searchManually: 'Bilatu eskuz OpenBarrio Webean ↗',
+  pillPlanningPrefix: 'HIR',
+  pillPlanningUrban: 'Hiri-lurzorua',
+  pillPlanningDevelopable: 'Urbanizagarria',
+  pillPlanningRustic: 'Urbanizaezina',
+  pillPlanningOutOfOrdinance: 'Antol. kanpo',
+  pillPlanningOutOfPilot: 'Pilotutik kanpo (%3,02)',
+  pillAirPrefix: 'ICA',
+  pillAirGood: 'Ona',
+  pillAirFair: 'Nahiko ona',
+  pillAirModerate: 'Ertaina',
+  pillAirPoor: 'Txarra',
+  pillAirCamsInfo: 'CAMS 10km (info)',
+  pillAirOutOfCoverage: '>15km E/K',
 };
 
 const DICTIONARIES: Record<ExtensionLanguage, ExtensionTranslations> = {

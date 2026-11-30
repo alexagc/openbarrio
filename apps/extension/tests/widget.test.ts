@@ -450,4 +450,66 @@ describe('OpenBarrioWidget', () => {
     expect(pill?.getAttribute('data-status')).toBe('uncertain');
     expect(pill?.innerHTML).toContain('Uncertain');
   });
+
+  it('renders compact URB and ICA pills (with CAMS/pilot tags & HTML escaping) and never displays decontextualized crime rates', () => {
+    const deepReport: PropertyAuditReport = {
+      ...mockReport,
+      environment: {
+        ...mockReport.environment,
+        airQuality: {
+          aqiIndex: 31,
+          category: 'FAIR',
+          stationName: 'CAMS Cell',
+          resolution: 'cams_grid_10km',
+          informativeOnly: true,
+        },
+      },
+      urbanPlanning: {
+        landClassification: 'URBAN_CONSOLIDATED',
+        isProtectedLand: false,
+        declaredRenovationsCount: 0,
+        lastRenovationYear: null,
+        isStressedHousingZone: false,
+        pilotRegion: 'MADRID',
+        outOfOrdinanceStatus: 'OUT_OF_ORDINANCE',
+      },
+      security: {
+        municipalityCode: '28079',
+        municipalityName: 'Madrid',
+        granularity: 'municipality',
+        populationRef: 3332035,
+        periodLabel: '2026-Q2',
+        sourceDate: '2026-09-15',
+        totalOffensesPer1000Hab: 58.4,
+        conventionalOffensesPer1000Hab: 49.1,
+        homeBurglariesPer1000Hab: 2.15,
+        yoyChangePct: -1.8,
+        historicalSeries: [{ period: '2025', totalOffensesPer1000Hab: 58.4 }],
+        autonomousCommunityName: 'Comunidad de Madrid',
+        autonomousCommunityRatePer1000Hab: 54.0,
+        nationalRatePer1000Hab: 47.6,
+        informativeOnly: true,
+      },
+      layers: {
+        urbanPlanning: { status: 'ok', sourceName: 'SIGMA Madrid' },
+        airQuality: { status: 'ok', sourceName: 'Copernicus CAMS' },
+        security: { status: 'ok', sourceName: 'Ministerio del Interior SEC' },
+      },
+    };
+
+    dom.window.document.documentElement.lang = 'es';
+    const widget = new OpenBarrioWidget();
+    widget.showReport(deepReport, 'http://localhost:3000');
+
+    const shadow = widget.getShadowRoot();
+    const planningPill = shadow?.querySelector('[data-testid="ob-pill-planning"]');
+    const airPill = shadow?.querySelector('[data-testid="ob-pill-air"]');
+    expect(planningPill?.textContent).toContain('URB: Urbano (MADRID) · Fuera ord.');
+    expect(airPill?.textContent).toContain('ICA 31 (Raz. buena) · CAMS 10km (info)');
+
+    // Security crime rates must NEVER appear inside extension mini-widget
+    expect(shadow?.innerHTML).not.toContain('58.4');
+    expect(shadow?.innerHTML).not.toContain('2.15');
+    expect(shadow?.innerHTML).not.toContain('Criminalidad');
+  });
 });

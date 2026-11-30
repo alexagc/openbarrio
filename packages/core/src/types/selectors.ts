@@ -42,8 +42,8 @@ export type RemoteSelectorsBundle = Static<typeof RemoteSelectorsBundleSchema>;
  * Used on offline/failure/invalid/downgrade remote config fetches.
  */
 export const BUNDLED_PORTAL_SELECTORS: RemoteSelectorsBundle = {
-  version: '1.6.0',
-  updatedAt: '2026-11-29T00:00:00.000Z',
+  version: '1.7.0',
+  updatedAt: '2026-11-30T00:00:00.000Z',
   portals: {
     idealista: {
       mountTarget: ['.main-info', '.info-data', '.details-property', 'main', 'body'],
