@@ -62,4 +62,51 @@ describe('Tiles & Open Data Range Routes (/api/v1/tiles)', () => {
     expect(disallowed.status).toBe(400);
     expect(disallowed.headers.get('content-type')).toContain('application/problem+json');
   });
+
+  it('proxies R2 parquet/* keys and exposes Range headers without custom R2 domain', async () => {
+    const requestedKeys: string[] = [];
+    const mockBucket = {
+      async get(key: string, options?: { range?: { offset?: number; length?: number } }) {
+        requestedKeys.push(key);
+        if (key === 'parquet/parquet_manifest.json') {
+          return {
+            body: JSON.stringify({ schemaVersion: '1.0.0', compression: 'ZSTD', datasets: [] }),
+            size: 62,
+            httpEtag: '"manifest-etag"',
+          };
+        }
+        if (key === 'parquet/sample.parquet') {
+          return {
+            body: 'PAR1',
+            size: 32,
+            range: options?.range ?? { offset: 0, length: 4 },
+            httpEtag: '"parquet-etag"',
+          };
+        }
+        return null;
+      },
+    };
+
+    const r2App = new Hono<{ Bindings: { TILES_BUCKET: typeof mockBucket } }>();
+    r2App.route('/api/v1/tiles', createTilesRoutes() as unknown as Hono);
+
+    const manifestRes = await r2App.request(
+      '/api/v1/tiles/parquet_manifest.json',
+      {},
+      { TILES_BUCKET: mockBucket }
+    );
+    expect(manifestRes.status).toBe(200);
+    expect(manifestRes.headers.get('cache-control')).toBe('public, max-age=3600');
+    expect(manifestRes.headers.get('access-control-expose-headers')).toContain('Content-Range');
+
+    const rangeRes = await r2App.request(
+      '/api/v1/tiles/sample.parquet',
+      { headers: { Range: 'bytes=0-3' } },
+      { TILES_BUCKET: mockBucket }
+    );
+    expect(rangeRes.status).toBe(206);
+    expect(rangeRes.headers.get('content-range')).toBe('bytes 0-3/32');
+    expect(await rangeRes.text()).toBe('PAR1');
+    expect(requestedKeys).toEqual(['parquet/parquet_manifest.json', 'parquet/sample.parquet']);
+  });
 });
