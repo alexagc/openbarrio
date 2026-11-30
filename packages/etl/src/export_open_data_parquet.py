@@ -78,15 +78,29 @@ COLUMN_ATTRIBUTIONS: list[dict[str, str]] = [
         "license": "Public Open Data (SETELECO/CNMC)",
         "unit": "%",
     },
+    {
+        "column": "air_quality_aqi",
+        "labelKey": "openData.colAirQualityAqi",
+        "source": "MITECO Red Oficial de Calidad del Aire (ICA)",
+        "license": "MITECO Open Data (Ley 37/2007 RISP)",
+        "unit": "ICA",
+    },
+    {
+        "column": "security_offenses_per_1000",
+        "labelKey": "openData.colSecurityRate",
+        "source": "Ministerio del Interior — Portal Estadístico de Criminalidad (SEC, >20k hab.)",
+        "license": "MIR Open Reuse (Ley 37/2007 / RD 1495/2011)",
+        "unit": "per 1,000 hab.",
+    },
 ]
 
 SAMPLE_ROWS: list[tuple[Any, ...]] = [
-    ("28079", "Madrid", "28", 41250.0, 2.45, "ZONE_I", 0.04, False, 98.7),
-    ("08019", "Barcelona", "08", 43100.0, 3.12, "ZONE_I", 0.04, True, 99.1),
-    ("46250", "València", "46", 31850.0, 2.84, "ZONE_0", 0.06, False, 97.9),
-    ("41091", "Sevilla", "41", 30420.0, 2.15, "ZONE_0", 0.07, False, 96.8),
-    ("48020", "Bilbao", "48", 38640.0, 1.18, "ZONE_0", 0.04, False, 99.0),
-    ("15030", "A Coruña", "15", 33910.0, 1.42, "ZONE_II", 0.04, True, 95.6),
+    ("28079", "Madrid", "28", 41250.0, 2.45, "ZONE_I", 0.04, False, 98.7, 28.0, 31.4),
+    ("08019", "Barcelona", "08", 43100.0, 3.12, "ZONE_I", 0.04, True, 99.1, 35.0, 44.2),
+    ("46250", "València", "46", 31850.0, 2.84, "ZONE_0", 0.06, False, 97.9, 22.0, 30.8),
+    ("41091", "Sevilla", "41", 30420.0, 2.15, "ZONE_0", 0.07, False, 96.8, 25.0, 29.7),
+    ("48020", "Bilbao", "48", 38640.0, 1.18, "ZONE_0", 0.04, False, 99.0, 24.0, 27.6),
+    ("15030", "A Coruña", "15", 33910.0, 1.42, "ZONE_II", 0.04, True, 95.6, None, None),
 ]
 
 
@@ -113,7 +127,15 @@ def load_rows_from_sqlite(db_path: Path) -> list[tuple[Any, ...]]:
         if "census_tract_income" not in tables:
             return []
 
-        query = """
+        has_security = "municipal_security_stats" in tables
+        has_air = "air_quality_stations" in tables
+
+        sec_select = "MAX(sec.total_offenses_per_1000) AS security_offenses_per_1000" if has_security else "NULL AS security_offenses_per_1000"
+        sec_join = "LEFT JOIN municipal_security_stats sec ON sec.municipality_code = i.municipality_code" if has_security else ""
+        air_select = "ROUND(AVG(aq.aqi_index), 1) AS air_quality_aqi" if has_air else "NULL AS air_quality_aqi"
+        air_join = "LEFT JOIN air_quality_stations aq ON aq.municipality_name = s.municipality_name" if has_air else ""
+
+        query = f"""
             SELECT
                 i.municipality_code,
                 COALESCE(MAX(s.municipality_name), MAX(r.municipality_name), i.municipality_code) AS municipality_name,
@@ -123,13 +145,17 @@ def load_rows_from_sqlite(db_path: Path) -> list[tuple[Any, ...]]:
                 COALESCE(MAX(r.zone), 'ZONE_0') AS radon_zone,
                 COALESCE(MAX(s.basic_acceleration_g), 0.04) AS seismic_ab,
                 CASE WHEN MAX(COALESCE(m.is_stressed_market, 0)) = 1 THEN 1 ELSE 0 END AS serpavi_stressed,
-                ROUND(AVG(b.ftth_pct), 2) AS ftth_pct
+                ROUND(AVG(b.ftth_pct), 2) AS ftth_pct,
+                {air_select},
+                {sec_select}
             FROM census_tract_income i
             LEFT JOIN census_tract_vut v ON v.census_section_id = i.census_section_code
             LEFT JOIN cte_radon_municipalities r ON r.municipality_code = i.municipality_code
             LEFT JOIN ign_seismic_hazard s ON s.municipality_code = i.municipality_code
             LEFT JOIN mivau_serpavi_benchmarks m ON m.municipality_code = i.municipality_code
             LEFT JOIN broadband_coverage b ON b.municipality_code = i.municipality_code
+            {air_join}
+            {sec_join}
             WHERE i.municipality_code IS NOT NULL AND LENGTH(i.municipality_code) = 5
             GROUP BY i.municipality_code
             ORDER BY province_code ASC, i.municipality_code ASC
@@ -146,6 +172,8 @@ def load_rows_from_sqlite(db_path: Path) -> list[tuple[Any, ...]]:
                 row[6],
                 bool(row[7]),
                 row[8],
+                row[9],
+                row[10],
             )
             for row in raw_rows
         ]
@@ -178,12 +206,14 @@ def export_parquet_bundle(output_dir: Path, sqlite_path: Path | None, use_sample
                 radon_zone VARCHAR,
                 seismic_ab DOUBLE,
                 serpavi_stressed BOOLEAN,
-                ftth_pct DOUBLE
+                ftth_pct DOUBLE,
+                air_quality_aqi DOUBLE,
+                security_offenses_per_1000 DOUBLE
             )
             """
         )
         duck.executemany(
-            "INSERT INTO open_municipalities VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO open_municipalities VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             rows,
         )
 

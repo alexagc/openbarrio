@@ -87,6 +87,27 @@
       "sha256": "b146685b471b06ab339aab4c58930fae6b908fb9910f9a75c33353aa2d23b359",
       "last_processed_at": "2026-11-22T11:56:59.772Z",
       "status": "UP_TO_DATE"
+    },
+    "urban_planning_pilot": {
+      "name": "Madrid (IDEM + SIGMA) & Euskadi (GeoEuskadi Udalplan) Urban Planning Pilot",
+      "version": "2026.1",
+      "upstream_url": "https://idem.comunidad.madrid/geoidem/UsoDelSuelo/wfs",
+      "last_processed_at": "2026-11-30T14:20:00Z",
+      "status": "UP_TO_DATE"
+    },
+    "mir_security": {
+      "name": "Ministerio del Interior SEC Balance de Criminalidad (>20k munis + provincial <=20k remainder)",
+      "version": "2026-Q2",
+      "upstream_url": "https://estadisticasdecriminalidad.ses.mir.es/sec/jaxiPx/files/_px/es/csv_bdsc/DatosBalanceAct/l0/09006.csv_bdsc?nocab=1",
+      "last_processed_at": "2026-11-30T14:20:00Z",
+      "status": "UP_TO_DATE"
+    },
+    "miteco_air_quality": {
+      "name": "MITECO Red Oficial de Calidad del Aire (783 stations) + Optional Copernicus CAMS 0.1 deg",
+      "version": "2026.1",
+      "upstream_url": "https://gis.miteco.gob.es/geoserver/evaluacionambiental/ca_red_estaciones/wfs",
+      "last_processed_at": "2026-11-30T14:20:00Z",
+      "status": "UP_TO_DATE"
     }
   }
 }

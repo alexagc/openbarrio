@@ -270,6 +270,26 @@ if (db) {
   }
 }
 
+// 8d. v1.7.0 Deep Territory Tables (Urban Planning Pilot, MIR Security, MITECO/CAMS Air Quality)
+console.log('\n🗺️ 8d. v1.7.0 Deep Territory Tables:');
+if (db) {
+  try {
+    const upCount = db.prepare('SELECT count(*) as total FROM urban_planning_zones').get();
+    assert(upCount.total > 0, `urban_planning_zones contains ${upCount.total} pilot zones`);
+
+    const secCount = db.prepare('SELECT count(*) as total FROM municipal_security_stats').get();
+    assert(secCount.total > 0, `municipal_security_stats contains ${secCount.total} >20k municipalities`);
+
+    const ruralSecCount = db.prepare('SELECT count(*) as total FROM provincial_rural_security_stats').get();
+    assert(ruralSecCount.total > 0, `provincial_rural_security_stats contains ${ruralSecCount.total} provincial <=20k remainders`);
+
+    const aqCount = db.prepare('SELECT count(*) as total FROM air_quality_stations').get();
+    assert(aqCount.total > 0, `air_quality_stations contains ${aqCount.total} MITECO stations`);
+  } catch (err) {
+    assert(false, `Failed to query v1.7.0 deep territory tables: ${err.message}`);
+  }
+}
+
 // 9. Live API End-to-End Multi-Domain Resolution Across Spain
 console.log('\n🇪🇸 9. Live API End-to-End Multi-Domain Verification Across Spain:');
 const testCoords = [
