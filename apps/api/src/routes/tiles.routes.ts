@@ -276,10 +276,14 @@ export function createTilesRoutes(): Hono<{ Bindings: CloudflareEnv }> {
 
     // 1. If Cloudflare R2 is configured, stream from R2
     if (c.env?.TILES_BUCKET) {
+      const r2Key =
+        filename.endsWith('.parquet') || filename === 'parquet_manifest.json'
+          ? `parquet/${filename}`
+          : filename;
       try {
         const object = rangeOption
-          ? await c.env.TILES_BUCKET.get(filename, { range: rangeOption })
-          : await c.env.TILES_BUCKET.get(filename);
+          ? await c.env.TILES_BUCKET.get(r2Key, { range: rangeOption })
+          : await c.env.TILES_BUCKET.get(r2Key);
 
         if (!object) {
           return c.json(
@@ -287,7 +291,7 @@ export function createTilesRoutes(): Hono<{ Bindings: CloudflareEnv }> {
               type: 'https://openbarrio.org/errors/tile-not-found',
               title: 'Tile Resource Not Found',
               status: 404,
-              detail: `The requested tile resource '${filename}' was not found in Cloudflare R2`,
+              detail: `The requested tile resource '${r2Key}' was not found in Cloudflare R2`,
               instance: c.req.path,
             },
             404,
@@ -295,11 +299,18 @@ export function createTilesRoutes(): Hono<{ Bindings: CloudflareEnv }> {
           );
         }
 
+        const cacheControl =
+          filename === 'parquet_manifest.json'
+            ? 'public, max-age=3600'
+            : 'public, max-age=7776000, immutable';
+
         const headers = new Headers();
         headers.set('Content-Type', contentType);
-        headers.set('Cache-Control', 'public, max-age=7776000, immutable');
+        headers.set('Cache-Control', cacheControl);
         headers.set('Accept-Ranges', 'bytes');
         headers.set('Access-Control-Allow-Origin', '*');
+        headers.set('Access-Control-Allow-Headers', 'Range');
+        headers.set('Access-Control-Expose-Headers', 'Content-Range, Content-Length, Accept-Ranges');
 
         if (object.httpEtag) {
           headers.set('ETag', object.httpEtag);
