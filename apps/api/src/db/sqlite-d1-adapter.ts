@@ -2,17 +2,7 @@ import fs from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import type { D1Database, D1PreparedStatement } from '../types/env.js';
 
-/**
- * Native Node 22 SQLite adapter providing full D1Database interface parity
- * for zero-dependency local development and testing.
- */
-export function createNodeSqliteD1(dbPath: string): D1Database | undefined {
-  if (!fs.existsSync(dbPath)) {
-    return undefined;
-  }
-
-  const db = new DatabaseSync(dbPath);
-
+export function wrapSqliteAsD1(db: DatabaseSync): D1Database {
   return {
     prepare(query: string): D1PreparedStatement {
       const stmt = db.prepare(query);
@@ -52,4 +42,16 @@ export function createNodeSqliteD1(dbPath: string): D1Database | undefined {
       return db.exec(query);
     },
   };
+}
+
+/**
+ * Native Node 22 SQLite adapter providing full D1Database interface parity
+ * for zero-dependency local development and testing.
+ */
+export function createNodeSqliteD1(dbPath: string): D1Database | undefined {
+  if (!fs.existsSync(dbPath)) {
+    return undefined;
+  }
+
+  return wrapSqliteAsD1(new DatabaseSync(dbPath));
 }

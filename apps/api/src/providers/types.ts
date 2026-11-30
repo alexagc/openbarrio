@@ -12,6 +12,7 @@ import {
   TransitAccessibility,
   BroadbandCoverage,
   UrbanPlanningData,
+  MunicipalSecurityData,
   AirQualityData,
   EnergyPerformanceCertificate,
   NeighborhoodTrends,
@@ -260,4 +261,15 @@ export interface IBroadbandProvider {
     municipalityCode?: string,
     cadastralReference?: string
   ): Promise<LayerResult<BroadbandCoverage>>;
+}
+
+export interface ISecurityProvider {
+  /**
+   * Retrieve Ministerio del Interior (SEC) municipal criminalidad trends (>20,000 hab.)
+   * or `out_of_coverage` paired with official provincial <=20,000 hab. remainder context.
+   */
+  getSecurityData(
+    municipalityCode?: string,
+    provinceCode?: string
+  ): Promise<LayerResult<MunicipalSecurityData>>;
 }
