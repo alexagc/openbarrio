@@ -1,7 +1,7 @@
 import type { PropertyTypology } from '../types/catastro.js';
 import type { PillarAvailability, PillarKey } from './traffic-light.js';
 
-export const METHODOLOGY_VERSION = '2.1.0';
+export const METHODOLOGY_VERSION = '2.2.0';
 
 export interface ScoringWeights {
   connectivity: number;
@@ -184,6 +184,13 @@ export const SCORING_MODIFIERS: ScoringModifierEntry[] = [
     rule: 'Parcel intersects an environmental, heritage, or scenic protection overlay.',
   },
   {
+    id: 'out_of_ordinance',
+    pillar: 'urbanPlanning',
+    points: -20,
+    signedLabel: '-10 to -20',
+    rule: 'Explicitly recorded municipal out-of-ordinance status (fuera de ordenación: -20 full, -10 partial).',
+  },
+  {
     id: 'vut_moderate',
     pillar: 'urbanPlanning',
     points: -5,
@@ -206,6 +213,12 @@ export interface MethodologyChangelogEntry {
 }
 
 export const METHODOLOGY_CHANGELOG: MethodologyChangelogEntry[] = [
+  {
+    version: '2.2.0',
+    date: '2026-11-30',
+    summary:
+      'Retired synthetic nationwide urban-planning heuristics outside verified Madrid/Euskadi pilot (out_of_coverage renormalized cleanly), added explicit out_of_ordinance modifier when present, restricted airQuality 15% subweight to verified physical stations <=15 km (CAMS 10 km grid informative-only), and added zero-weight municipal security context.',
+  },
   {
     version: '2.1.0',
     date: '2026-11-20',

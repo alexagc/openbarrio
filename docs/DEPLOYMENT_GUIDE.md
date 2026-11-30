@@ -302,7 +302,7 @@ npx wrangler d1 execute openbarrio-d1 --file=./apps/api/migrations/0012_broadban
 * **Dedicated-Day Chunk Sync:** `.github/workflows/data-pipeline.yml` runs `etl-transit-broadband` cleanly, and gates remote D1 writes behind explicit dispatch inputs `sync_transit=true` and `sync_broadband=true` (`false` by default) so heavy CEE/facilities sync days remain safely under the 100,000 rows/day free D1 write quota.
 
 ### 10.3. Offline PWA Service Worker & Privacy Telemetry Headers
-* **`apps/web/public/sw.js` (`APP_VERSION = '1.6.0'`, `ob-shell-v1.6.0`):** Caches static shell assets only (no third-party tiles or ministerial XML) and triggers an accessible manual update toast via `SKIP_WAITING` without surprise reloads. Serve `/sw.js` and `/manifest.webmanifest` with `Cache-Control: no-cache, must-revalidate` so browsers always detect new Worker versions promptly.
+* **`apps/web/public/sw.js` (`APP_VERSION = '1.7.0'`, `ob-shell-v1.7.0`):** Caches static shell assets only (no third-party tiles or ministerial XML) and triggers an accessible manual update toast via `SKIP_WAITING` without surprise reloads. Serve `/sw.js` and `/manifest.webmanifest` with `Cache-Control: no-cache, must-revalidate` so browsers always detect new Worker versions promptly.
 * **Privacy & Consent (`/privacidad`):** Telemetry requires explicit user opt-in and sends zero cookies, IP storage, or cadastral references.
 
 ---
@@ -318,3 +318,18 @@ To let DuckDB-WASM in `/datos-abiertos` read municipal ZSTD Parquet partitions d
 
 ### 11.2. Public Transparency Cost Configuration (`VITE_TRANSPARENCY_CONFIG_JSON`)
 By default, `/transparencia` renders explicit configurable placeholders (`amountEur: null`, `isPlaceholder: true`) without fabricated figures. To publish verified live infrastructure costs and funding links, pass a JSON payload matching `TransparencyConfigSchema` via `VITE_TRANSPARENCY_CONFIG_JSON` at Pages build time.
+
+---
+
+## 12. Deep Territory Layers, Migration 0013 & Optional CAMS Secret (v1.7.0)
+
+### 12.1. D1 Schema Migration `0013`
+Before deploying Worker `v1.7.0`, apply migration `0013` to remote Cloudflare D1:
+```bash
+npx wrangler d1 execute openbarrio-d1 --file=./apps/api/migrations/0013_v170_deep_territory.sql --remote
+```
+This provisions `urban_planning_zones`, `municipal_security_stats`, `provincial_rural_security_stats`, `air_quality_stations`, `air_quality_cams_grid`, and `layer_coverage_metadata`.
+
+### 12.2. Autonomous Pipeline Trigger (`deep_territory_v170`) & Optional `ADS_API_KEY`
+* Because GitHub Actions caps `workflow_dispatch` at `25` inputs, `.github/workflows/data-pipeline.yml` exposes a consolidated `deep_territory_v170` choice input (`run_only` | `run_and_sync` | `skip`) controlling the `etl-deep-territory` job (`process_urban_planning.py`, `process_mir_security.py`, `process_air_quality.py`, plus `urban_planning.pmtiles` and `air_quality_stations.geojson` uploads to R2).
+* **`ADS_API_KEY` (Optional CI-Only Secret):** Configure as a GitHub Actions secret only if enabling optional Copernicus Atmosphere Data Store (CAMS `0.1°` grid) ingestion for municipalities beyond the `15 km` MITECO station radius. Without `ADS_API_KEY`, the pipeline degrades cleanly to MITECO station-only point resolution (`41.2%` municipal coverage) and never exposes API keys to the Worker runtime.

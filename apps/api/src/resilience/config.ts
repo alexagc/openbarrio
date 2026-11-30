@@ -70,11 +70,11 @@ export const RESILIENCE_CONFIG: Record<LayerKey, ProviderResilienceConfig> = {
     ...DEFAULT_RETRY_AND_BREAKER,
   },
   airQuality: {
-    sourceName: 'MITECO ICA Calidad del Aire',
+    sourceName: 'MITECO Red Oficial ICA',
     ...DEFAULT_RETRY_AND_BREAKER,
   },
   urbanPlanning: {
-    sourceName: 'MIVAU SIU Urbanismo',
+    sourceName: 'Planeamiento Municipal (IDEM / GeoEuskadi)',
     ...DEFAULT_RETRY_AND_BREAKER,
   },
   connectivity: {
@@ -87,6 +87,10 @@ export const RESILIENCE_CONFIG: Record<LayerKey, ProviderResilienceConfig> = {
   },
   broadband: {
     sourceName: 'SETELECO / CNMC Banda Ancha',
+    ...DEFAULT_RETRY_AND_BREAKER,
+  },
+  security: {
+    sourceName: 'Ministerio del Interior — SEC Criminalidad',
     ...DEFAULT_RETRY_AND_BREAKER,
   },
 };

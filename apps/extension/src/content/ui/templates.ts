@@ -370,6 +370,47 @@ export function renderAuditCard(
     }
   }
 
+  let planningChipHtml = '';
+  const planningLayer = layers?.urbanPlanning;
+  const planningData = report.urbanPlanning;
+  if (planningLayer?.status === 'out_of_coverage') {
+    planningChipHtml = `<span class="ob-telemetry-chip" data-testid="ob-pill-planning">🏛 ${escapeHtml(dict.pillPlanningPrefix)} · ${escapeHtml(dict.pillPlanningOutOfPilot)}</span>`;
+  } else if (planningData) {
+    const classLabel =
+      planningData.landClassification === 'DEVELOPABLE'
+        ? dict.pillPlanningDevelopable
+        : planningData.landClassification === 'RUSTIC_PROTECTED' ||
+            planningData.landClassification === 'RUSTIC_COMMON'
+          ? dict.pillPlanningRustic
+          : dict.pillPlanningUrban;
+    const isOutOfOrd =
+      planningData.outOfOrdinanceStatus === 'OUT_OF_ORDINANCE' ||
+      planningData.outOfOrdinanceStatus === 'PARTIAL';
+    const extraOrd = isOutOfOrd ? ` · ${dict.pillPlanningOutOfOrdinance}` : '';
+    const regionTag = planningData.pilotRegion ? ` (${escapeHtml(planningData.pilotRegion)})` : '';
+    planningChipHtml = `<span class="ob-telemetry-chip${isOutOfOrd ? ' alert' : ''}" data-testid="ob-pill-planning">🏛 ${escapeHtml(dict.pillPlanningPrefix)}: ${escapeHtml(classLabel)}${regionTag}${escapeHtml(extraOrd)}</span>`;
+  }
+
+  let airChipHtml = '';
+  const airLayer = layers?.airQuality;
+  const airData = environment.airQuality;
+  if (airLayer?.status === 'out_of_coverage') {
+    airChipHtml = `<span class="ob-telemetry-chip" data-testid="ob-pill-air">🌬 ${escapeHtml(dict.pillAirPrefix)} · ${escapeHtml(dict.pillAirOutOfCoverage)}</span>`;
+  } else if (airData) {
+    const catLabel =
+      airData.category === 'GOOD'
+        ? dict.pillAirGood
+        : airData.category === 'FAIR'
+          ? dict.pillAirFair
+          : airData.category === 'MODERATE'
+            ? dict.pillAirModerate
+            : dict.pillAirPoor;
+    const isCams = airData.resolution === 'cams_grid_10km' || airData.informativeOnly === true;
+    const resSuffix = isCams ? ` · ${dict.pillAirCamsInfo}` : '';
+    const isPoor = airData.category === 'POOR' || airData.category === 'VERY_POOR';
+    airChipHtml = `<span class="ob-telemetry-chip${isPoor ? ' alert' : ''}" data-testid="ob-pill-air">🌬 ${escapeHtml(dict.pillAirPrefix)} ${Math.round(airData.aqiIndex)} (${escapeHtml(catLabel)})${escapeHtml(resSuffix)}</span>`;
+  }
+
   const connectivityChipsHtml = `
     <div class="ob-connectivity-chips">
       <span class="ob-telemetry-chip highlight">
@@ -379,6 +420,8 @@ export function renderAuditCard(
       <span class="ob-telemetry-chip">${transitLabel}</span>
       <span class="ob-telemetry-chip">${parkLabel}</span>
       ${ceeChipHtml}
+      ${planningChipHtml}
+      ${airChipHtml}
     </div>
   `;
 

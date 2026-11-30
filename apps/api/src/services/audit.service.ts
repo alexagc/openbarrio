@@ -11,6 +11,7 @@ import {
   CivicConnectivityData,
   TransitAccessibility,
   BroadbandCoverage,
+  MunicipalSecurityData,
   UrbanPlanningData,
   EnergyPerformanceCertificate,
   NeighborhoodTrends,
@@ -152,7 +153,7 @@ export class AuditService {
         : undefined;
 
     // 3. Fetch parallel provider metrics using census tract context
-    const [envAggregate, connectivityRes, urbanPlanningRes, energyRes, transitRes, broadbandRes] = await Promise.all([
+    const [envAggregate, connectivityRes, urbanPlanningRes, energyRes, transitRes, broadbandRes, securityRes] = await Promise.all([
       this.resolveEnvironment(property, censusSectionCode, waitUntil),
       this.resolveConnectivity(lat, lon, {
         municipality: property.address.municipality,
@@ -162,6 +163,7 @@ export class AuditService {
       this.resolveEnergy(property),
       this.resolveTransit(lat, lon, resolvedMuniCode),
       this.resolveBroadband(resolvedMuniCode, property.cadastralReference),
+      this.resolveSecurity(resolvedMuniCode, provCode),
     ]);
     const environment = envAggregate.data;
     const connectivity = connectivityRes.data;
@@ -169,6 +171,7 @@ export class AuditService {
     const energy = energyRes.data;
     const transit = transitRes.data;
     const broadband = broadbandRes.data;
+    const security = securityRes.data;
 
     // 4. Calculate MIVAU SERPAVI rental benchmark & check stressed market status (Residential only)
     let rentalBenchmark: RentalBenchmark | undefined;
@@ -302,6 +305,7 @@ export class AuditService {
       connectivity: connectivityRes.layer,
       transit: transitRes.layer,
       broadband: broadbandRes.layer,
+      security: securityRes.layer,
     };
 
     const score = calculateBarrioScore({
@@ -316,6 +320,7 @@ export class AuditService {
       buildingInspection,
       seismicHazard,
       pedestrianIsochrones,
+      security,
       layers: allLayers,
     });
 
@@ -358,6 +363,7 @@ export class AuditService {
       pedestrianIsochrones,
       ...(transit ? { transit } : {}),
       ...(broadband ? { broadband } : {}),
+      ...(security ? { security } : {}),
     };
   }
 
@@ -589,12 +595,36 @@ export class AuditService {
     if (!this.providers.urbanPlanning) {
       return {
         data: undefined,
-        layer: toLayerStatusInfo(layerUnavailable('MIVAU SIU Urbanismo', 'upstream_error')),
+        layer: toLayerStatusInfo(
+          layerUnavailable('Planeamiento Municipal (IDEM / GeoEuskadi)', 'upstream_error')
+        ),
       };
     }
     const res = await this.providers.urbanPlanning.getUrbanPlanningData(property);
     return {
       data: isLayerUsable(res.status) ? res.data : undefined,
+      layer: toLayerStatusInfo(res),
+    };
+  }
+
+  private async resolveSecurity(
+    municipalityCode?: string,
+    provinceCode?: string
+  ): Promise<{ data?: MunicipalSecurityData; layer: LayerStatusInfo }> {
+    if (!this.providers.security) {
+      return {
+        data: undefined,
+        layer: toLayerStatusInfo(
+          layerUnavailable('Ministerio del Interior — SEC Criminalidad', 'upstream_error')
+        ),
+      };
+    }
+    const res = await this.providers.security.getSecurityData(municipalityCode, provinceCode);
+    const keepContextualData =
+      isLayerUsable(res.status) ||
+      (res.status === 'out_of_coverage' && res.data !== undefined);
+    return {
+      data: keepContextualData ? res.data : undefined,
       layer: toLayerStatusInfo(res),
     };
   }

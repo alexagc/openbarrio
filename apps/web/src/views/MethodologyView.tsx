@@ -295,6 +295,21 @@ export function MethodologyView() {
             </div>
           </section>
 
+          {/* v1.7.0 Territorial Scope Rules */}
+          <section
+            data-testid="methodology-v170-scope"
+            className="p-5 rounded-xl bg-surface-container border border-outline-variant space-y-3"
+          >
+            <h2 className="font-headline text-lg font-bold text-on-surface">
+              {t('methodology.v170ScopeTitle')}
+            </h2>
+            <ul className="space-y-2 text-xs sm:text-sm text-on-surface-variant leading-relaxed list-disc pl-5">
+              <li>{t('methodology.v170PlanningRule')}</li>
+              <li>{t('methodology.v170AirQualityRule')}</li>
+              <li>{t('methodology.v170SecurityRule')}</li>
+            </ul>
+          </section>
+
           {/* Missing data policy & Changelog */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <section className="p-5 rounded-xl bg-surface-container border border-outline-variant space-y-3">

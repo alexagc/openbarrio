@@ -110,6 +110,9 @@ export function CertifiedPdfReport({ report, activeProfile: propProfile }: Certi
     { key: 'mivau', label: 'MIVAU SERPAVI', info: layers?.mivau },
     { key: 'cee', label: 'CEE Autonómico', info: layers?.cee },
     { key: 'ite', label: 'ITE / IEE Municipal', info: layers?.ite },
+    { key: 'urbanPlanning', label: 'Planeamiento WFS/INSPIRE (Piloto)', info: layers?.urbanPlanning },
+    { key: 'airQuality', label: 'MITECO Calidad del Aire (ICA)', info: layers?.airQuality },
+    { key: 'security', label: 'Ministerio del Interior (SEC)', info: layers?.security },
   ];
 
   // Generate SVG QR matrix pattern
@@ -165,7 +168,7 @@ export function CertifiedPdfReport({ report, activeProfile: propProfile }: Certi
             </span>
           </div>
           <span className="text-[10px] font-mono text-slate-600">
-            BarrioScore v{score.methodologyVersion || '2.1.0'}
+            BarrioScore v{score.methodologyVersion || '2.2.0'}
           </span>
           <span
             data-testid="pdf-active-profile-chip"
@@ -569,17 +572,81 @@ export function CertifiedPdfReport({ report, activeProfile: propProfile }: Certi
         </div>
       </div>
 
+      {/* ================= SECTION 7: DEEP TERRITORY CONTEXT (PLANNING, AIR & SECURITY) ================= */}
+      {(report.urbanPlanning || environment.airQuality || report.security) && (
+        <div className="mb-6">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700 border-b border-slate-300 pb-1 mb-2 font-mono">
+            7. Territorio Profundo: Planeamiento, Calidad del Aire y Seguridad Estadística
+          </h2>
+          <div className="grid grid-cols-3 gap-3 text-[9px]">
+            <div className="p-2 border border-slate-200 rounded space-y-1">
+              <span className="font-semibold text-slate-800 block">{t('urbanPlanningCard.title')}</span>
+              {report.urbanPlanning && layers?.urbanPlanning?.status !== 'out_of_coverage' ? (
+                <>
+                  <span className="font-mono text-slate-900 block">
+                    {report.urbanPlanning.rawClassificationLabel || report.urbanPlanning.landClassification}
+                  </span>
+                  {report.urbanPlanning.outOfOrdinanceStatus && (
+                    <span className="font-mono text-slate-700 block">
+                      {t(`urbanPlanningCard.outOfOrdinanceValues.${report.urbanPlanning.outOfOrdinanceStatus}`)}
+                    </span>
+                  )}
+                </>
+              ) : (
+                <span className="text-slate-600 block">{t('urbanPlanningCard.outOfPilotTitle')} (3,02%)</span>
+              )}
+              <span className="text-[8px] text-slate-500 block">{t('urbanPlanningCard.statutoryNotice')}</span>
+            </div>
+
+            <div className="p-2 border border-slate-200 rounded space-y-1">
+              <span className="font-semibold text-slate-800 block">{t('airQualityCard.title')}</span>
+              {environment.airQuality ? (
+                <>
+                  <span className="font-mono text-slate-900 block">
+                    ICA {Math.round(environment.airQuality.aqiIndex)} ({t(`airQualityCard.categories.${environment.airQuality.category}`)})
+                  </span>
+                  <span className="text-slate-600 block">
+                    {environment.airQuality.stationName}
+                    {environment.airQuality.resolution === 'cams_grid_10km'
+                      ? ` · ${t('airQualityCard.resolutionCamsGrid')}`
+                      : ` · ${t('airQualityCard.resolutionStation')}`}
+                  </span>
+                </>
+              ) : (
+                <span className="text-slate-600 block">{t('airQualityCard.outOfCoverageTitle')}</span>
+              )}
+            </div>
+
+            <div className="p-2 border border-slate-200 rounded space-y-1">
+              <span className="font-semibold text-slate-800 block">{t('securityCard.title')}</span>
+              {report.security ? (
+                <>
+                  <span className="font-mono text-slate-900 block">
+                    {report.security.totalOffensesPer1000Hab.toFixed(1)} / 1.000 hab. (
+                    {report.security.yoyChangePct > 0 ? '+' : ''}
+                    {report.security.yoyChangePct.toFixed(1)}% · España {report.security.nationalRatePer1000Hab.toFixed(1)})
+                  </span>
+                  <span className="text-slate-600 block">{t('securityCard.granularityDisclaimer')}</span>
+                </>
+              ) : (
+                <span className="text-slate-600 block">{t('securityCard.unavailableBody')}</span>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* ================= OFFICIAL FOOTER & LEGAL DISCLAIMER ================= */}
       <div className="border-t-2 border-slate-900 pt-3 mt-8 text-[9px] text-slate-500 flex items-start justify-between">
         <div className="max-w-xl">
           <p className="font-semibold text-slate-700">Fuentes Oficiales Públicas Agregadas:</p>
           <p>
             Dirección General del Catastro (OVC REST/WFS) · Instituto Nacional de Estadística (INE ADRH) ·
-            Ministerio para la Transición Ecológica (MITECO SICA Ruido & SNCZI Inundabilidad) ·
-            Ministerio de Vivienda y Agenda Urbana (MIVAU SERPAVI & SIU).
+            Ministerio para la Transición Ecológica (MITECO SICA, SNCZI & Calidad del Aire) ·
+            Ministerio de Vivienda y Agenda Urbana (MIVAU SERPAVI) · Ministerio del Interior (SEC).
           </p>
           <p className="mt-1">
-            Metodología pública BarrioScore v{score.methodologyVersion || '2.0.0'}: https://openbarrio.org/metodologia ·
+            Metodología pública BarrioScore v{score.methodologyVersion || '2.2.0'}: https://openbarrio.org/metodologia ·
             OpenBarrio es una plataforma de telemetría cívica abierta (Civic-Tech). Este informe digital no sustituye una tasación
             pericial oficial ECO ni una certificación registral del Registro de la Propiedad.
           </p>

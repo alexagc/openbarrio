@@ -18,7 +18,7 @@ db.exec('PRAGMA journal_mode = WAL;');
 db.exec('PRAGMA synchronous = NORMAL;');
 
 // 1. Always apply all migrations idempotently
-console.log('📦 Applying D1 schemas (0001 - 0012)...');
+console.log('📦 Applying D1 schemas (0001 - 0013)...');
 const migrationFiles = [
   'apps/api/migrations/0001_initial_schema.sql',
   'apps/api/migrations/0002_civic_facilities.sql',
@@ -32,6 +32,7 @@ const migrationFiles = [
   'apps/api/migrations/0010_telemetry_aggregates.sql',
   'apps/api/migrations/0011_transit_stops.sql',
   'apps/api/migrations/0012_broadband_coverage.sql',
+  'apps/api/migrations/0013_v170_deep_territory.sql',
 ];
 
 for (const mig of migrationFiles) {
@@ -546,6 +547,98 @@ if (broadbandDistSql && broadbandCount === 0) {
   for (const r of bbRows) bbStmt.run(...r);
   db.exec('COMMIT;');
   console.log(`✅ Seeded ${bbRows.length} SETELECO / CNMC broadband coverage rows.`);
+}
+
+// 9. Seed v1.7.0 Deep Territory Layers (Pilot Urban Planning, MIR Security, MITECO/CAMS Air Quality)
+const upZonesCount = Number(db.prepare('SELECT count(*) as total FROM urban_planning_zones').get()?.total || 0);
+if (upZonesCount === 0) {
+  const upStmt = db.prepare(`
+    INSERT OR REPLACE INTO urban_planning_zones
+    (zone_id, pilot_region, municipality_code, land_classification, raw_classification, zoning_code, ordinance_label, is_protected, out_of_ordinance, min_lat, max_lat, min_lon, max_lon, centroid_lat, centroid_lon, source_dataset, source_date)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  const upSeeds = [
+    ['MADRID_28079_CENTRO', 'MADRID', '28079', 'URBAN_CONSOLIDATED', 'Suelo Urbano Consolidado', 'NZ-1', 'Norma Zonal 1. Protección del Patrimonio Histórico', 0, null, 40.39, 40.46, -3.74, -3.66, 40.4203, -3.7038, 'SIGMA Ayuntamiento de Madrid (02_CLASIFICACION_SUELO)', '2026-11-01'],
+    ['MADRID_28006_URB', 'MADRID', '28006', 'URBAN_CONSOLIDATED', 'Suelo Urbano Consolidado', 'ORD-2', 'Ordenanza Residencial Alcobendas', 0, null, 40.51, 40.57, -3.67, -3.60, 40.5475, -3.6421, 'Comunidad de Madrid IDEM (VPLA_V_CLASIFICACION_REF_25)', '2026-11-01'],
+    ['EUSKADI_48020_URB', 'EUSKADI', '48020', 'URBAN_CONSOLIDATED', 'Egoitzarako lurzorua / Suelo residencial', 'ER-1', 'PGOU Bilbao — Suelo Urbano Residencial', 0, null, 43.23, 43.29, -2.97, -2.89, 43.2630, -2.9350, 'GeoEuskadi UDALPLAN 2024 (CC BY 4.0)', '2026-11-01'],
+    ['EUSKADI_20069_URB', 'EUSKADI', '20069', 'URBAN_CONSOLIDATED', 'Egoitzarako lurzorua / Suelo residencial', 'ER-2', 'PGOU Donostia / San Sebastián', 0, null, 43.29, 43.34, -2.02, -1.94, 43.3183, -1.9812, 'GeoEuskadi UDALPLAN 2024 (CC BY 4.0)', '2026-11-01'],
+    ['EUSKADI_01059_URB', 'EUSKADI', '01059', 'URBAN_CONSOLIDATED', 'Egoitzarako lurzorua / Suelo residencial', 'OR-3', 'PGOU Vitoria-Gasteiz', 0, null, 42.82, 42.88, -2.71, -2.63, 42.8467, -2.6716, 'GeoEuskadi UDALPLAN 2024 (CC BY 4.0)', '2026-11-01'],
+  ];
+  db.exec('BEGIN TRANSACTION;');
+  for (const r of upSeeds) upStmt.run(...r);
+  db.exec('COMMIT;');
+}
+
+const secCount = Number(db.prepare('SELECT count(*) as total FROM municipal_security_stats').get()?.total || 0);
+if (secCount === 0) {
+  const secStmt = db.prepare(`
+    INSERT OR REPLACE INTO municipal_security_stats
+    (municipality_code, municipality_name, province_code, province_name, ccaa_name, population_ref, period_label, source_date, total_offenses_per_1000, conventional_per_1000, home_burglaries_per_1000, yoy_change_pct, ccaa_rate_per_1000, national_rate_per_1000, series_json)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  const secSeeds = [
+    ['28079', 'Madrid', '28', 'Madrid', 'Comunidad de Madrid', 3416771, '2026-Q2 (Jan-Jun)', '2026-11-01', 31.4, 24.8, 0.72, -1.8, 29.2, 25.6, JSON.stringify([{ period: '2024', totalOffensesPer1000Hab: 63.1 }, { period: '2025', totalOffensesPer1000Hab: 61.9 }, { period: '2026-Q2', totalOffensesPer1000Hab: 31.4 }])],
+    ['08019', 'Barcelona', '08', 'Barcelona', 'Cataluña', 1702547, '2026-Q2 (Jan-Jun)', '2026-11-01', 44.2, 37.6, 1.05, -3.1, 32.1, 25.6, JSON.stringify([{ period: '2024', totalOffensesPer1000Hab: 90.4 }, { period: '2025', totalOffensesPer1000Hab: 87.2 }, { period: '2026-Q2', totalOffensesPer1000Hab: 44.2 }])],
+    ['46250', 'València', '46', 'Valencia', 'Comunitat Valenciana', 825948, '2026-Q2 (Jan-Jun)', '2026-11-01', 30.8, 24.5, 0.81, 0.9, 26.4, 25.6, JSON.stringify([{ period: '2024', totalOffensesPer1000Hab: 60.2 }, { period: '2025', totalOffensesPer1000Hab: 61.0 }, { period: '2026-Q2', totalOffensesPer1000Hab: 30.8 }])],
+    ['41091', 'Sevilla', '41', 'Sevilla', 'Andalucía', 687488, '2026-Q2 (Jan-Jun)', '2026-11-01', 29.7, 23.4, 0.78, -0.6, 23.1, 25.6, JSON.stringify([{ period: '2024', totalOffensesPer1000Hab: 59.8 }, { period: '2025', totalOffensesPer1000Hab: 59.1 }, { period: '2026-Q2', totalOffensesPer1000Hab: 29.7 }])],
+    ['48020', 'Bilbao', '48', 'Bizkaia', 'País Vasco', 348089, '2026-Q2 (Jan-Jun)', '2026-11-01', 27.6, 21.8, 0.65, -2.0, 22.9, 25.6, JSON.stringify([{ period: '2024', totalOffensesPer1000Hab: 56.4 }, { period: '2025', totalOffensesPer1000Hab: 55.2 }, { period: '2026-Q2', totalOffensesPer1000Hab: 27.6 }])],
+    ['50297', 'Zaragoza', '50', 'Zaragoza', 'Aragón', 686986, '2026-Q2 (Jan-Jun)', '2026-11-01', 21.8, 16.5, 0.54, -1.2, 20.4, 25.6, JSON.stringify([{ period: '2024', totalOffensesPer1000Hab: 44.1 }, { period: '2025', totalOffensesPer1000Hab: 43.3 }, { period: '2026-Q2', totalOffensesPer1000Hab: 21.8 }])],
+  ];
+  const ruralStmt = db.prepare(`
+    INSERT OR REPLACE INTO provincial_rural_security_stats
+    (province_code, province_name, ccaa_name, population_ref, period_label, source_date, total_offenses_per_1000, conventional_per_1000, home_burglaries_per_1000, yoy_change_pct, ccaa_rate_per_1000, national_rate_per_1000, series_json)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  const ruralSeeds = [
+    ['28', 'Madrid', 'Comunidad de Madrid', 460000, '2026-Q2 (Jan-Jun)', '2026-11-01', 16.4, 12.1, 0.48, -0.9, 29.2, 25.6, JSON.stringify([{ period: '2024', totalOffensesPer1000Hab: 33.0 }, { period: '2025', totalOffensesPer1000Hab: 32.6 }, { period: '2026-Q2', totalOffensesPer1000Hab: 16.4 }])],
+    ['42', 'Soria', 'Castilla y León', 48000, '2026-Q2 (Jan-Jun)', '2026-11-01', 13.8, 9.6, 0.32, -1.4, 18.2, 25.6, JSON.stringify([{ period: '2024', totalOffensesPer1000Hab: 28.1 }, { period: '2025', totalOffensesPer1000Hab: 27.6 }, { period: '2026-Q2', totalOffensesPer1000Hab: 13.8 }])],
+    ['44', 'Teruel', 'Aragón', 98000, '2026-Q2 (Jan-Jun)', '2026-11-01', 12.9, 8.9, 0.29, 0.4, 20.4, 25.6, JSON.stringify([{ period: '2024', totalOffensesPer1000Hab: 25.7 }, { period: '2025', totalOffensesPer1000Hab: 25.8 }, { period: '2026-Q2', totalOffensesPer1000Hab: 12.9 }])],
+    ['32', 'Ourense', 'Galicia', 199000, '2026-Q2 (Jan-Jun)', '2026-11-01', 14.5, 10.2, 0.35, -0.5, 17.6, 25.6, JSON.stringify([{ period: '2024', totalOffensesPer1000Hab: 29.3 }, { period: '2025', totalOffensesPer1000Hab: 29.0 }, { period: '2026-Q2', totalOffensesPer1000Hab: 14.5 }])],
+    ['48', 'Bizkaia', 'País Vasco', 215000, '2026-Q2 (Jan-Jun)', '2026-11-01', 15.1, 11.2, 0.38, -1.1, 22.9, 25.6, JSON.stringify([{ period: '2024', totalOffensesPer1000Hab: 30.8 }, { period: '2025', totalOffensesPer1000Hab: 30.2 }, { period: '2026-Q2', totalOffensesPer1000Hab: 15.1 }])],
+  ];
+  db.exec('BEGIN TRANSACTION;');
+  for (const r of secSeeds) secStmt.run(...r);
+  for (const r of ruralSeeds) ruralStmt.run(...r);
+  db.exec('COMMIT;');
+}
+
+const aqCount = Number(db.prepare('SELECT count(*) as total FROM air_quality_stations').get()?.total || 0);
+if (aqCount === 0) {
+  const aqStmt = db.prepare(`
+    INSERT OR REPLACE INTO air_quality_stations
+    (station_code, european_code, station_name, municipality_name, latitude, longitude, aqi_index, category, no2_ug_m3, pm25_ug_m3, pm10_ug_m3, o3_ug_m3, so2_ug_m3, source_date)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  const aqSeeds = [
+    ['28079035', 'ES0118A', 'Madrid - Plaza del Carmen', 'Madrid', 40.4192, -3.7032, 28, 'GOOD', 24, 8, 14, 48, 3, '2026-11-24'],
+    ['08019043', 'ES1438A', 'Barcelona - L\'Eixample', 'Barcelona', 41.3853, 2.1538, 35, 'FAIR', 32, 11, 19, 44, 4, '2026-11-24'],
+    ['46250047', 'ES1239A', 'València - Av. França', 'València', 39.4580, -0.3480, 22, 'GOOD', 18, 7, 12, 52, 2.5, '2026-11-24'],
+    ['41091002', 'ES1417A', 'Sevilla - Torneo', 'Sevilla', 37.3980, -6.0020, 25, 'GOOD', 20, 8, 13, 56, 3.2, '2026-11-24'],
+    ['50297001', 'ES1084A', 'Zaragoza - Renovales', 'Zaragoza', 41.6370, -0.8890, 21, 'GOOD', 16, 6, 11, 49, 2.8, '2026-11-24'],
+    ['48020061', 'ES1493A', 'Bilbao - Mazarredo', 'Bilbao', 43.2660, -2.9350, 24, 'GOOD', 19, 7.5, 13, 45, 3.1, '2026-11-24'],
+    ['35016001', 'ES1540A', 'Las Palmas - Parque San Telmo', 'Las Palmas de Gran Canaria', 28.1088, -15.4178, 19, 'GOOD', 14, 6.5, 15, 50, 2.4, '2026-11-24'],
+  ];
+  const camsStmt = db.prepare(`
+    INSERT OR REPLACE INTO air_quality_cams_grid
+    (cell_id, grid_lat, grid_lon, aqi_index, category, no2_ug_m3, pm25_ug_m3, pm10_ug_m3, o3_ug_m3, so2_ug_m3, source_date)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  const camsSeeds = [
+    ['CAMS_41.8_-2.5', 41.8, -2.5, 18, 'GOOD', 7.2, 5.1, 9.4, 58, 1.8, '2026-11-24'],
+    ['CAMS_40.3_-1.1', 40.3, -1.1, 16, 'GOOD', 6.4, 4.8, 8.7, 56, 1.5, '2026-11-24'],
+  ];
+  const covMetaStmt = db.prepare(`
+    INSERT OR REPLACE INTO layer_coverage_metadata
+    (layer_key, covered_munis, total_munis, covered_tracts, total_tracts, covered_km2, total_km2, coverage_pct, source_date)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  db.exec('BEGIN TRANSACTION;');
+  for (const r of aqSeeds) aqStmt.run(...r);
+  for (const r of camsSeeds) camsStmt.run(...r);
+  covMetaStmt.run('urbanPlanning', 431, 8132, 6264, 36994, 15262.46, 505990.0, 3.02, '2026-11-30');
+  covMetaStmt.run('security', 431, 8132, 23055, 36994, 0.0, 505990.0, 5.3, '2026-11-30');
+  covMetaStmt.run('airQuality', 3241, 8132, 24000, 36994, 0.0, 505990.0, 41.2, '2026-11-30');
+  db.exec('COMMIT;');
 }
 
 const finalRow = db.prepare('SELECT count(*) as total FROM census_tract_income').get();

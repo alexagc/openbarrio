@@ -47,9 +47,9 @@ function createSampleProperty(typology: PropertyTypology): CadastralProperty {
   };
 }
 
-describe('Decision Profiles & Weights v2.1.0', () => {
-  it('sets METHODOLOGY_VERSION to 2.1.0', () => {
-    expect(METHODOLOGY_VERSION).toBe('2.1.0');
+describe('Decision Profiles & Weights v2.2.0', () => {
+  it('sets METHODOLOGY_VERSION to 2.2.0', () => {
+    expect(METHODOLOGY_VERSION).toBe('2.2.0');
   });
 
   it('clamps multipliers within [0.6, 1.5] and keeps all template multipliers in bounds', () => {

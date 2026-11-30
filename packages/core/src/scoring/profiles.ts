@@ -25,16 +25,19 @@ export type DossierSectionKey =
   | 'amenities'
   | 'noise'
   | 'flood'
+  | 'air_quality'
   | 'radon'
   | 'building_inspection'
   | 'seismic'
   | 'energy'
   | 'capex'
+  | 'urban_planning'
   | 'rental'
   | 'fiscal'
   | 'vut'
   | 'market_trends'
-  | 'broadband';
+  | 'broadband'
+  | 'security';
 
 export interface ProfileTemplate {
   id: ProfileId;
@@ -61,17 +64,20 @@ export const PROFILE_TEMPLATES: Record<ProfileId, ProfileTemplate> = {
     sectionOrder: [
       'amenities',
       'noise',
+      'air_quality',
       'flood',
       'radon',
       'building_inspection',
       'energy',
       'capex',
       'seismic',
+      'urban_planning',
       'rental',
       'fiscal',
       'vut',
       'market_trends',
       'broadband',
+      'security',
     ],
     focusSignals: ['education', 'healthcare', 'parks', 'noise'],
   },
@@ -89,6 +95,7 @@ export const PROFILE_TEMPLATES: Record<ProfileId, ProfileTemplate> = {
       'fiscal',
       'rental',
       'market_trends',
+      'urban_planning',
       'capex',
       'building_inspection',
       'vut',
@@ -97,8 +104,10 @@ export const PROFILE_TEMPLATES: Record<ProfileId, ProfileTemplate> = {
       'radon',
       'amenities',
       'noise',
+      'air_quality',
       'flood',
       'broadband',
+      'security',
     ],
     focusSignals: ['market_trends', 'capex', 'ite', 'vut'],
   },
@@ -115,17 +124,20 @@ export const PROFILE_TEMPLATES: Record<ProfileId, ProfileTemplate> = {
     sectionOrder: [
       'amenities',
       'noise',
+      'air_quality',
       'building_inspection',
       'capex',
       'radon',
       'flood',
       'energy',
       'seismic',
+      'urban_planning',
       'rental',
       'fiscal',
       'vut',
       'market_trends',
       'broadband',
+      'security',
     ],
     focusSignals: ['healthcare', 'transit', 'accessibility', 'noise'],
   },
@@ -144,7 +156,9 @@ export const PROFILE_TEMPLATES: Record<ProfileId, ProfileTemplate> = {
       'energy',
       'building_inspection',
       'noise',
+      'air_quality',
       'amenities',
+      'urban_planning',
       'vut',
       'capex',
       'radon',
@@ -153,6 +167,7 @@ export const PROFILE_TEMPLATES: Record<ProfileId, ProfileTemplate> = {
       'fiscal',
       'market_trends',
       'broadband',
+      'security',
     ],
     focusSignals: ['serpavi', 'cee', 'substandard_housing', 'noise'],
   },

@@ -204,6 +204,33 @@ export function runAllSplits() {
       altOutDir: 'packages/etl/dist/openbarrio-etl-dist/chunks_broadband',
       prefix: 'broadband_coverage',
     },
+    {
+      candidates: [
+        'packages/etl/dist/urban_planning.sql',
+        'packages/etl/dist/openbarrio-etl-dist/urban_planning.sql',
+      ],
+      outDir: 'packages/etl/chunks/urban_planning',
+      altOutDir: 'packages/etl/dist/openbarrio-etl-dist/chunks_urban_planning',
+      prefix: 'urban_planning',
+    },
+    {
+      candidates: [
+        'packages/etl/dist/mir_security.sql',
+        'packages/etl/dist/openbarrio-etl-dist/mir_security.sql',
+      ],
+      outDir: 'packages/etl/chunks/mir_security',
+      altOutDir: 'packages/etl/dist/openbarrio-etl-dist/chunks_mir_security',
+      prefix: 'mir_security',
+    },
+    {
+      candidates: [
+        'packages/etl/dist/air_quality_stations.sql',
+        'packages/etl/dist/openbarrio-etl-dist/air_quality_stations.sql',
+      ],
+      outDir: 'packages/etl/chunks/air_quality_stations',
+      altOutDir: 'packages/etl/dist/openbarrio-etl-dist/chunks_air_quality',
+      prefix: 'air_quality_stations',
+    },
   ];
 
   for (const t of targets) {

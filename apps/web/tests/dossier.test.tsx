@@ -198,7 +198,7 @@ describe('AuditDossier Component (Stitch Civic Precision)', () => {
 
     // Pillar 5: Urban Planning & Legal
     expect(screen.getByText(/Planeamiento Urbanístico & Régimen Legal/i)).toBeTruthy();
-    expect(screen.getByText(/Suelo Urbano Consolidado \(SUC\)/i)).toBeTruthy();
-    expect(screen.getByText(/NZ-1 \(Casco Central\)/i)).toBeTruthy();
+    expect(screen.getAllByText(/Suelo Urbano Consolidado \(SUC\)/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/NZ-1 \(Casco Central\)/i).length).toBeGreaterThanOrEqual(1);
   });
 });

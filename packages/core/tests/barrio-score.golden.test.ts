@@ -453,4 +453,89 @@ describe('BarrioScore Golden Snapshots (v1.3.2 safety net)', () => {
       urbanPlanning: 0,
     });
   });
+
+  it('golden 11: v2.2.0 security and CAMS 10km air-quality grid carry zero BarrioScore impact', () => {
+    const base = calculateBarrioScore({
+      property: makeProperty(),
+      neighborhood: baseNeighborhood,
+      environment: {
+        noise: safeEnvironment.noise,
+        floodRisk: safeEnvironment.floodRisk,
+      },
+      connectivity: primeConnectivity,
+      urbanPlanning: consolidatedUrban,
+    });
+
+    const withInformativeLayers = calculateBarrioScore({
+      property: makeProperty(),
+      neighborhood: baseNeighborhood,
+      environment: {
+        noise: safeEnvironment.noise,
+        floodRisk: safeEnvironment.floodRisk,
+        airQuality: {
+          aqiIndex: 140,
+          category: 'POOR',
+          stationName: 'Copernicus CAMS 0.1° Cell',
+          resolution: 'cams_grid_10km',
+          informativeOnly: true,
+        },
+      },
+      connectivity: primeConnectivity,
+      urbanPlanning: consolidatedUrban,
+      security: {
+        municipalityCode: '28079',
+        municipalityName: 'Madrid',
+        granularity: 'municipality',
+        populationRef: 3416771,
+        periodLabel: '2026-Q2',
+        sourceDate: '2026-09-01',
+        totalOffensesPer1000Hab: 95.0,
+        conventionalOffensesPer1000Hab: 80.0,
+        homeBurglariesPer1000Hab: 3.1,
+        yoyChangePct: 12.0,
+        historicalSeries: [],
+        autonomousCommunityName: 'Comunidad de Madrid',
+        autonomousCommunityRatePer1000Hab: 30.0,
+        nationalRatePer1000Hab: 25.0,
+        informativeOnly: true,
+      },
+    });
+
+    expect(withInformativeLayers.overallScore).toBe(base.overallScore);
+    expect(withInformativeLayers.subscores).toEqual(base.subscores);
+    expect(withInformativeLayers.methodologyVersion).toBe('2.2.0');
+  });
+
+  it('golden 12: v2.2.0 explicit out_of_ordinance penalizes urbanPlanning by -20 while out_of_coverage renormalizes', () => {
+    const outOfOrdinance = calculateBarrioScore({
+      property: makeProperty(),
+      neighborhood: baseNeighborhood,
+      environment: safeEnvironment,
+      connectivity: primeConnectivity,
+      urbanPlanning: {
+        ...consolidatedUrban,
+        outOfOrdinanceStatus: 'OUT_OF_ORDINANCE',
+      },
+    });
+    expect(outOfOrdinance.subscores.urbanPlanning).toBe(75);
+    expect(outOfOrdinance.keyRisks.some((r) => r.includes('fuera de ordenación'))).toBe(true);
+
+    const outOfPilot = calculateBarrioScore({
+      property: makeProperty(),
+      neighborhood: baseNeighborhood,
+      environment: safeEnvironment,
+      connectivity: primeConnectivity,
+      layers: {
+        urbanPlanning: {
+          status: 'out_of_coverage',
+          sourceName: 'Planeamiento Municipal',
+          reason: 'no_coverage',
+          coveragePct: 3.02,
+        },
+      },
+    });
+    expect(outOfPilot.subscores.urbanPlanning).toBe(0);
+    expect(outOfPilot.weightsUsed?.urbanPlanning).toBe(0);
+    expect(outOfPilot.coverage?.pillarsWithData).toBe(4);
+  });
 });

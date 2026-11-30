@@ -656,7 +656,16 @@ export interface TranslationSchema {
     lensUrban: string;
     lensSilence: string;
     lensRisks: string;
+    lensPlanning: string;
+    lensHealth: string;
     lensSolar3D: string;
+    lensUrbanDesc: string;
+    lensSilenceDesc: string;
+    lensRisksDesc: string;
+    lensPlanningDesc: string;
+    lensHealthDesc: string;
+    lensSolarDesc: string;
+    planningOutOfPilotBanner: string;
     zoomIn: string;
     zoomOut: string;
     resetPitch: string;
@@ -767,6 +776,19 @@ export interface TranslationSchema {
     solarTime: string;
     day: string;
     year: string;
+    planningTitle: string;
+    planningPilotScope: string;
+    planningUrbanConsolidated: string;
+    planningUrbanUnconsolidated: string;
+    planningDevelopable: string;
+    planningNonDevelopableProtected: string;
+    planningNonDevelopableRural: string;
+    airQualityTitle: string;
+    airQualityStationScope: string;
+    airQualityGood: string;
+    airQualityFair: string;
+    airQualityModerate: string;
+    airQualityPoor: string;
   };
   workspace: {
     backToHome: string;
@@ -902,6 +924,9 @@ export interface TranslationSchema {
     generatedAtLabel: string;
     noteTransit: string;
     noteBroadband: string;
+    noteUrbanPlanning: string;
+    noteSecurity: string;
+    noteAirQuality: string;
   };
   methodology: {
     navLabel: string;
@@ -918,6 +943,10 @@ export interface TranslationSchema {
     missingDataRule1: string;
     missingDataRule2: string;
     missingDataRule3: string;
+    v170ScopeTitle: string;
+    v170PlanningRule: string;
+    v170AirQualityRule: string;
+    v170SecurityRule: string;
     changelogTitle: string;
     colTypology: string;
     colConnectivity: string;
@@ -1109,6 +1138,7 @@ export interface TranslationSchema {
         connectivity: { ask: string; verify: string };
         transit: { ask: string; verify: string };
         broadband: { ask: string; verify: string };
+        security: { ask: string; verify: string };
       };
     };
   };
@@ -1270,6 +1300,82 @@ export interface TranslationSchema {
     colSeismicAb: string;
     colSerpaviStressed: string;
     colFtthPct: string;
+    colAirQualityAqi: string;
+    colSecurityRate: string;
+  };
+  urbanPlanningCard: {
+    title: string;
+    subtitle: string;
+    pilotBadge: string;
+    outOfPilotTitle: string;
+    outOfPilotBody: string;
+    classificationLabel: string;
+    classifications: {
+      URBAN_CONSOLIDATED: string;
+      URBAN_UNCONSOLIDATED: string;
+      DEVELOPABLE: string;
+      NON_DEVELOPABLE_PROTECTED: string;
+      NON_DEVELOPABLE_RURAL: string;
+    };
+    rawClassificationLabel: string;
+    ordinanceLabel: string;
+    outOfOrdinanceLabel: string;
+    outOfOrdinanceValues: {
+      CONFORMING: string;
+      OUT_OF_ORDINANCE: string;
+      PARTIAL: string;
+    };
+    sourceLabel: string;
+    sourceDateLabel: string;
+    statutoryNotice: string;
+  };
+  securityCard: {
+    title: string;
+    subtitle: string;
+    informativeBadge: string;
+    granularityMunicipality: string;
+    granularityRuralRemainder: string;
+    ruralContextBanner: string;
+    totalOffensesPer1000: string;
+    homeBurglariesPer1000: string;
+    yoyChangeLabel: string;
+    trendTitle: string;
+    comparisonTitle: string;
+    municipalityBar: string;
+    ccaaBar: string;
+    nationalBar: string;
+    periodLabel: string;
+    populationLabel: string;
+    coverageSummary: string;
+    unavailableBody: string;
+    granularityDisclaimer: string;
+  };
+  airQualityCard: {
+    title: string;
+    subtitle: string;
+    aqiLabel: string;
+    categories: {
+      GOOD: string;
+      FAIR: string;
+      MODERATE: string;
+      POOR: string;
+      VERY_POOR: string;
+    };
+    resolutionStation: string;
+    resolutionCamsGrid: string;
+    outOfCoverageTitle: string;
+    outOfCoverageBody: string;
+    unavailableBody: string;
+    stationLabel: string;
+    distanceKmLabel: string;
+    sourceDateLabel: string;
+    pollutantsTitle: string;
+    no2Label: string;
+    pm25Label: string;
+    pm10Label: string;
+    o3Label: string;
+    so2Label: string;
+    coverageNote: string;
   };
   publicTransparency: {
     seoTitle: string;

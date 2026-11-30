@@ -92,6 +92,12 @@ describe('Hono Audit Routes Integration', () => {
       expect(report.score.subscores.urbanPlanning).toBeGreaterThanOrEqual(0);
       expect(report.score.keyHighlights.length).toBeGreaterThan(0);
 
+      // v1.7.0 Citizen Security context (informative only)
+      expect(report.security).toBeDefined();
+      expect(report.security.granularity).toBe('municipality');
+      expect(report.security.informativeOnly).toBe(true);
+      expect(report.layers.security.status).toBe('ok');
+
       // v0.4.0 Building CapEx & Community Risk Intelligence
       expect(report.capex).toBeDefined();
       expect(report.capex.buildingAgeYears).toBeGreaterThan(0);
@@ -168,6 +174,12 @@ describe('Hono Audit Routes Integration', () => {
       expect(report.score.subscores.socioeconomic).toBeGreaterThanOrEqual(0);
       expect(report.score.subscores.urbanPlanning).toBeGreaterThanOrEqual(0);
 
+      // v1.7.0 Citizen Security context (informative only)
+      expect(report.security).toBeDefined();
+      expect(report.security.granularity).toBe('municipality');
+      expect(report.security.informativeOnly).toBe(true);
+      expect(report.layers.security.status).toBe('ok');
+
       // v0.4.0 Building CapEx & Community Risk Intelligence
       expect(report.capex).toBeDefined();
       expect(report.capex.iteStatus).toBe('mandatory_overdue');
@@ -183,7 +195,9 @@ describe('Hono Audit Routes Integration', () => {
       const report = await response.json();
 
       expect(report.property.address.municipality).toBe('Barcelona');
-      expect(report.urbanPlanning.isStressedHousingZone).toBe(true);
+      expect(report.urbanPlanning).toBeUndefined();
+      expect(report.layers.urbanPlanning.status).toBe('out_of_coverage');
+      expect(report.layers.urbanPlanning.coveragePct).toBeCloseTo(3.02, 2);
       expect(report.rentalBenchmark.isStressedHousingZone).toBe(true);
       expect(report.connectivity.walkScore15Min).toBeGreaterThan(50);
       expect(report.score.subscores.connectivity).toBeGreaterThan(0);

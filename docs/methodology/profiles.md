@@ -1,6 +1,6 @@
 # Decision Profiles Methodology Specification
 
-- **Methodology Version:** `2.1.0`
+- **Methodology Version:** `2.2.0`
 - **Source of Truth:** `packages/core/src/scoring/profiles.ts`, `packages/core/src/scoring/weights.ts`
 - **Clamped Multiplier Bounds:** `[0.6, 1.5]`
 

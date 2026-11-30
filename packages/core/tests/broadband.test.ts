@@ -10,9 +10,10 @@ import {
 describe('Broadband Coverage Contracts & Staleness Policy', () => {
   const fixedNow = new Date('2026-11-19T12:00:00.000Z');
 
-  it('registers broadband in ALL_LAYER_KEYS with 15 layers total', () => {
+  it('registers broadband in ALL_LAYER_KEYS with 16 layers total', () => {
     expect(ALL_LAYER_KEYS).toContain('broadband');
-    expect(ALL_LAYER_KEYS).toHaveLength(15);
+    expect(ALL_LAYER_KEYS).toContain('security');
+    expect(ALL_LAYER_KEYS).toHaveLength(16);
     expect(BROADBAND_STALE_MAX_DAYS).toBe(2190);
   });
 

@@ -32,6 +32,9 @@ import { PedestrianIsochronesCard } from './dossier/PedestrianIsochronesCard';
 import { BroadbandConnectivityCard } from './dossier/BroadbandConnectivityCard';
 import { VisitChecklistPanel } from './dossier/VisitChecklistPanel';
 import { NotaSimpleCard } from './dossier/NotaSimpleCard';
+import { UrbanPlanningCard } from './dossier/UrbanPlanningCard';
+import { MunicipalSecurityCard } from './dossier/MunicipalSecurityCard';
+import { AirQualityHealthCard } from './dossier/AirQualityHealthCard';
 import { trackAnalyticsEvent } from '../analytics';
 import { downloadCadastralGML } from '../utils/gml';
 import { DossierTab } from '../hooks/useUrlSync';
@@ -150,6 +153,7 @@ export function AuditDossier({
     buildingInspection,
     seismicHazard,
     pedestrianIsochrones,
+    security,
   } = report;
 
   const fullAddress = property.unit
@@ -949,6 +953,21 @@ export function AuditDossier({
                       : []),
                   ]
                 : []),
+              ...(urbanPlanning || report.layers?.urbanPlanning
+                ? [
+                    {
+                      key: 'urban_planning' as const,
+                      node: (
+                        <div key="urban_planning" data-section="urban_planning" className="page-break-inside-avoid">
+                          <UrbanPlanningCard
+                            planning={urbanPlanning}
+                            layerStatus={report.layers?.urbanPlanning}
+                          />
+                        </div>
+                      ),
+                    },
+                  ]
+                : []),
             ],
             activeProfile
           ).map((s) => s.node)}
@@ -1080,6 +1099,21 @@ export function AuditDossier({
                     },
                   ]
                 : []),
+              ...(environment?.airQuality || report.layers?.airQuality
+                ? [
+                    {
+                      key: 'air_quality' as const,
+                      node: (
+                        <div key="air_quality" data-section="air_quality" className="page-break-inside-avoid">
+                          <AirQualityHealthCard
+                            airQuality={environment?.airQuality}
+                            layerStatus={report.layers?.airQuality}
+                          />
+                        </div>
+                      ),
+                    },
+                  ]
+                : []),
             ],
             activeProfile
           ).map((s) => s.node)}
@@ -1120,6 +1154,21 @@ export function AuditDossier({
                       node: (
                         <div key="market_trends" data-section="market_trends" className="page-break-inside-avoid">
                           <NeighborhoodTrendsCard trends={marketTrends} typology={typology} />
+                        </div>
+                      ),
+                    },
+                  ]
+                : []),
+              ...(security || report.layers?.security
+                ? [
+                    {
+                      key: 'security' as const,
+                      node: (
+                        <div key="security" data-section="security" className="page-break-inside-avoid">
+                          <MunicipalSecurityCard
+                            security={security}
+                            layerStatus={report.layers?.security}
+                          />
                         </div>
                       ),
                     },

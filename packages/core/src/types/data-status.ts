@@ -9,6 +9,17 @@ export const STALE_AMBER_DAYS = 90;
 export const STALE_MAX_DAYS = 365;
 export const BROADBAND_STALE_MAX_DAYS = 2190;
 
+/**
+ * Measured real national coverage benchmarks (verified 2026-11-30 against IGN, INE, and MITECO).
+ */
+export const URBAN_PLANNING_PILOT_COVERAGE_PCT = 3.02;
+export const URBAN_PLANNING_PILOT_MUNIS_PCT = 5.3;
+export const URBAN_PLANNING_PILOT_TRACTS_PCT = 16.93;
+export const SECURITY_MUNICIPAL_COVERAGE_PCT = 5.3;
+export const SECURITY_TRACTS_COVERAGE_PCT = 62.32;
+export const AIR_QUALITY_STATION_COVERAGE_PCT = 41.2;
+export const AIR_QUALITY_MAX_STATION_RADIUS_METERS = 15_000;
+
 export const CRITICAL_LAYER_KEYS = ['sica', 'snczi'] as const;
 
 export const ALL_LAYER_KEYS = [
@@ -27,6 +38,7 @@ export const ALL_LAYER_KEYS = [
   'connectivity',
   'transit',
   'broadband',
+  'security',
 ] as const;
 
 export const LayerStatusSchema = Type.Union([
@@ -61,6 +73,7 @@ export const LayerKeySchema = Type.Union([
   Type.Literal('connectivity'),
   Type.Literal('transit'),
   Type.Literal('broadband'),
+  Type.Literal('security'),
 ]);
 
 export const LayerStatusInfoSchema = Type.Object({

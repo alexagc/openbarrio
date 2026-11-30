@@ -355,7 +355,7 @@ export function generateVisitChecklist(
     });
   }
 
-  // 11. Urban planning risk (protected land, unconsolidated, rustic, stressed zone)
+  // 11. Urban planning risk (protected land, unconsolidated, rustic, stressed zone, out of ordinance)
   const up = report.urbanPlanning;
   if (
     up &&
@@ -363,13 +363,17 @@ export function generateVisitChecklist(
       up.landClassification === 'URBAN_UNCONSOLIDATED' ||
       up.landClassification === 'RUSTIC_COMMON' ||
       up.landClassification === 'RUSTIC_PROTECTED' ||
-      up.isStressedHousingZone)
+      up.isStressedHousingZone ||
+      up.outOfOrdinanceStatus === 'OUT_OF_ORDINANCE' ||
+      up.outOfOrdinanceStatus === 'PARTIAL')
   ) {
     items.push({
       id: 'urban_planning_risk',
       category: 'legal',
       severity:
-        up.isProtectedLand || up.landClassification === 'RUSTIC_PROTECTED'
+        up.isProtectedLand ||
+        up.landClassification === 'RUSTIC_PROTECTED' ||
+        up.outOfOrdinanceStatus === 'OUT_OF_ORDINANCE'
           ? 'critical'
           : 'important',
       trigger: { alertId: 'urban_planning_risk', value: up.landClassification },
@@ -418,13 +422,15 @@ export function generateVisitChecklist(
         info.status === 'stale'
       ) {
         const severity: VisitChecklistSeverity =
-          info.status === 'stale'
-            ? isCriticalLayer(layerKey)
-              ? 'important'
-              : 'info'
-            : isCriticalLayer(layerKey)
-              ? 'critical'
-              : 'important';
+          layerKey === 'security'
+            ? 'info'
+            : info.status === 'stale'
+              ? isCriticalLayer(layerKey)
+                ? 'important'
+                : 'info'
+              : isCriticalLayer(layerKey)
+                ? 'critical'
+                : 'important';
 
         items.push({
           id: `unverified_${layerKey}`,
