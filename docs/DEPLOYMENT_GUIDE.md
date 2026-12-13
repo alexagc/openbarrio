@@ -302,7 +302,7 @@ npx wrangler d1 execute openbarrio-d1 --file=./apps/api/migrations/0012_broadban
 * **Dedicated-Day Chunk Sync:** `.github/workflows/data-pipeline.yml` runs `etl-transit-broadband` cleanly, and gates remote D1 writes behind explicit dispatch inputs `sync_transit=true` and `sync_broadband=true` (`false` by default) so heavy CEE/facilities sync days remain safely under the 100,000 rows/day free D1 write quota.
 
 ### 10.3. Offline PWA Service Worker & Privacy Telemetry Headers
-* **`apps/web/public/sw.js` (`APP_VERSION = '1.7.0'`, `ob-shell-v1.7.0`):** Caches static shell assets only (no third-party tiles or ministerial XML) and triggers an accessible manual update toast via `SKIP_WAITING` without surprise reloads. Serve `/sw.js` and `/manifest.webmanifest` with `Cache-Control: no-cache, must-revalidate` so browsers always detect new Worker versions promptly.
+* **`apps/web/public/sw.js` (`APP_VERSION = '2.0.0'`, `ob-shell-v2.0.0`):** Caches static shell assets only (no third-party tiles or ministerial XML) and triggers an accessible manual update toast via `SKIP_WAITING` without surprise reloads. Serve `/sw.js` and `/manifest.webmanifest` with `Cache-Control: no-cache, must-revalidate` so browsers always detect new Worker versions promptly.
 * **Privacy & Consent (`/privacidad`):** Telemetry requires explicit user opt-in and sends zero cookies, IP storage, or cadastral references.
 
 ---
@@ -333,3 +333,18 @@ This provisions `urban_planning_zones`, `municipal_security_stats`, `provincial_
 ### 12.2. Autonomous Pipeline Trigger (`deep_territory_v170`) & Optional `ADS_API_KEY`
 * Because GitHub Actions caps `workflow_dispatch` at `25` inputs, `.github/workflows/data-pipeline.yml` exposes a consolidated `deep_territory_v170` choice input (`run_only` | `run_and_sync` | `skip`) controlling the `etl-deep-territory` job (`process_urban_planning.py`, `process_mir_security.py`, `process_air_quality.py`, plus `urban_planning.pmtiles` and `air_quality_stations.geojson` uploads to R2).
 * **`ADS_API_KEY` (Optional CI-Only Secret):** Configure as a GitHub Actions secret only if enabling optional Copernicus Atmosphere Data Store (CAMS `0.1°` grid) ingestion for municipalities beyond the `15 km` MITECO station radius. Without `ADS_API_KEY`, the pipeline degrades cleanly to MITECO station-only point resolution (`41.2%` municipal coverage) and never exposes API keys to the Worker runtime.
+
+---
+
+## 13. Open Platform Layers, Migration 0014 & Workers AI Copilot Kill Switch (v2.0.0)
+
+### 13.1. D1 Schema Migration `0014`
+Before deploying Worker `v2.0.0`, apply migration `0014` to remote Cloudflare D1:
+```bash
+npx wrangler d1 execute openbarrio-d1 --file=./apps/api/migrations/0014_v200_open_platform.sql --remote
+```
+This provisions `municipal_observatory_aggregates`, `runtime_feature_flags` (seeded with `copilot_enabled = 0`), and `copilot_explanation_cache`.
+
+### 13.2. Workers AI Copilot (`COPILOT_ENABLED` & `COPILOT_MODEL`)
+* **Disabled by default:** Unless `COPILOT_ENABLED="true"` AND D1 `runtime_feature_flags.copilot_enabled = 1`, `POST /api/v1/copilot/explain` returns `503` RFC 7807 (`copilot-disabled`) without calling Workers AI.
+* **Model & Property Cache:** Defaults to `@cf/meta/llama-3.1-8b-instruct-fast` (`COPILOT_MODEL` overrideable) with `temperature: 0`. Verified responses are cached by `(refcat, lang, sha256(question), methodologyVersion)` in D1 `copilot_explanation_cache` (7-day TTL, pruned monthly in `scheduled()`).
