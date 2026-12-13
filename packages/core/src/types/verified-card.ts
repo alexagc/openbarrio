@@ -106,7 +106,10 @@ export function evaluateAgencyVerificationSeal(
   const refcat = report.property.cadastralReference;
   const officialSurface = report.property.unit?.builtSurfaceM2 ?? report.property.building.builtSurfaceM2;
   const officialUse = (report.property.unit?.use ?? report.property.building.primaryUse ?? 'UNKNOWN').trim();
-  const baseUrl = (options.baseSiteUrl ?? 'https://openbarrio.org').replace(/\/+$/, '');
+  let baseUrl = options.baseSiteUrl ?? 'https://openbarrio.org';
+  while (baseUrl.endsWith('/')) {
+    baseUrl = baseUrl.slice(0, -1);
+  }
   const dossierUrl = `${baseUrl}/informe/${encodeURIComponent(refcat)}`;
 
   const criteria: VerificationCriterionResult[] = [];

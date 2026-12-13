@@ -358,12 +358,9 @@ def fetch_euskoregite_aggregates(timeout: int = 60) -> tuple[dict[str, dict], st
 
             is_preventive = is_overdue
             if not is_preventive:
-                try:
-                    built_year = int(str(item.get("Anoconstruccion") or "").strip()[:4])
-                    if 1500 <= built_year <= current_year - 50:
-                        is_preventive = True
-                except ValueError:
-                    pass
+                raw_year = str(item.get("Anoconstruccion") or "").strip()[:4]
+                if raw_year.isdigit() and 1500 <= int(raw_year) <= current_year - 50:
+                    is_preventive = True
             if not is_preventive:
                 next_ite = str(item.get("FechaproximaITE") or "").strip()
                 if len(next_ite) >= 4 and next_ite[:4].isdigit():
