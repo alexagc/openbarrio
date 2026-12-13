@@ -301,6 +301,7 @@ def process_air_quality(output_dir: Path, use_sample: bool = False) -> dict[str,
 
     sql_lines: list[str] = []
     geojson_features: list[dict[str, Any]] = []
+    cams_features: list[dict[str, Any]] = []
 
     for st in stations:
         code, eu_code, name, muni, lat, lon, aqi, cat, no2, pm25, pm10, o3, so2 = st
@@ -341,6 +342,34 @@ def process_air_quality(output_dir: Path, use_sample: bool = False) -> dict[str,
             f"{pm10 if pm10 is not None else 'NULL'}, {o3 if o3 is not None else 'NULL'}, "
             f"{so2 if so2 is not None else 'NULL'}, {sql_str(source_date)});"
         )
+        half = 0.05
+        cams_features.append(
+            {
+                "type": "Feature",
+                "geometry": {
+                    "type": "Polygon",
+                    "coordinates": [
+                        [
+                            [round(glon - half, 4), round(glat - half, 4)],
+                            [round(glon + half, 4), round(glat - half, 4)],
+                            [round(glon + half, 4), round(glat + half, 4)],
+                            [round(glon - half, 4), round(glat + half, 4)],
+                            [round(glon - half, 4), round(glat - half, 4)],
+                        ]
+                    ],
+                },
+                "properties": {
+                    "cell_id": cid,
+                    "aqi_index": int(aqi),
+                    "category": cat,
+                    "no2_ug_m3": no2,
+                    "pm25_ug_m3": pm25,
+                    "o3_ug_m3": o3,
+                    "source_date": source_date,
+                    "resolution": "cams_grid_10km",
+                },
+            }
+        )
 
     has_full_cams = len(cams_rows) >= 100
     cov_munis = 8132 if has_full_cams else 3241
@@ -361,11 +390,18 @@ def process_air_quality(output_dir: Path, use_sample: bool = False) -> dict[str,
         encoding="utf-8",
     )
 
+    cams_geojson_out = output_dir / "air_quality_cams.geojson"
+    cams_geojson_out.write_text(
+        json.dumps({"type": "FeatureCollection", "features": cams_features}, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
     return {
         "stations": len(stations),
         "cams_cells": len(cams_rows),
         "sql": str(sql_out),
         "geojson": str(geojson_out),
+        "cams_geojson": str(cams_geojson_out),
     }
 
 

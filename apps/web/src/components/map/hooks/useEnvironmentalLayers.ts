@@ -237,7 +237,17 @@ export function useEnvironmentalLayers({
         );
       }
 
-      // 5. MITECO Air Quality Station Markers (non-interpolated point resolution)
+      // 5. Copernicus CAMS 10x10 km regional grid + MITECO Air Quality Station Markers
+      if (map.getLayer('air-quality-cams-fill')) {
+        map.setLayoutProperty(
+          'air-quality-cams-fill',
+          'visibility',
+          showAirQuality ? 'visible' : 'none'
+        );
+        if (showAirQuality) {
+          map.setPaintProperty('air-quality-cams-fill', 'fill-opacity', 0.25 * airQualityOpacity);
+        }
+      }
       if (map.getLayer('air-quality-stations-halo')) {
         map.setLayoutProperty(
           'air-quality-stations-halo',

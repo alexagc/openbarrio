@@ -205,6 +205,10 @@ export function useMapLibre({
             url: `pmtiles://${(import.meta.env.VITE_TILES_URL || `${(import.meta.env.VITE_API_URL || '').replace(/\/$/, '')}/api/v1/tiles`).replace(/\/$/, '')}/urban_planning.pmtiles`,
             attribution: '&copy; IDEM (Comunidad de Madrid) / GeoEuskadi Udalplan',
           },
+          'air-quality-cams-source': {
+            type: 'geojson',
+            data: { type: 'FeatureCollection', features: [] },
+          },
           'air-quality-stations-source': {
             type: 'geojson',
             data: { type: 'FeatureCollection', features: [] },
@@ -311,6 +315,26 @@ export function useMapLibre({
               'line-color': '#e0e7ff',
               'line-width': 1,
               'line-opacity': 0.55,
+            },
+            layout: { visibility: 'none' },
+          },
+          {
+            id: 'air-quality-cams-fill',
+            type: 'fill',
+            source: 'air-quality-cams-source',
+            minzoom: 4,
+            maxzoom: 22,
+            paint: {
+              'fill-color': [
+                'step',
+                ['coalesce', ['get', 'aqi_index'], ['get', 'aqiIndex'], 25],
+                '#14b8a6',
+                21, '#22c55e',
+                41, '#f59e0b',
+                61, '#ef4444',
+              ],
+              'fill-opacity': 0.25,
+              'fill-outline-color': 'rgba(20, 184, 166, 0.18)',
             },
             layout: { visibility: 'none' },
           },
