@@ -30,12 +30,16 @@ import sqlite3
 import ssl
 import unicodedata
 import urllib.request
+import xml.etree.ElementTree as ET
 
 DEFAULT_OUTPUT_SQL = os.path.join(
     os.path.dirname(__file__), "..", "dist", "openbarrio-etl-dist", "municipal_ite.sql"
 )
 DEFAULT_OBSERVATORY_SQL = os.path.join(
     os.path.dirname(__file__), "..", "dist", "observatory_ite_euskadi.sql"
+)
+DEFAULT_VALENCIA_SQL = os.path.join(
+    os.path.dirname(__file__), "..", "dist", "observatory_ite_valencia.sql"
 )
 LOCAL_DB_PATH = os.path.join(
     os.path.dirname(__file__), "..", "..", "..", "data", "openbarrio.sqlite"
@@ -48,6 +52,14 @@ EUSKOREGITE_URLS = {
 }
 EUSKOREGITE_OVERDUE_CODES = {"PC", "S1", "S2", "S3", "P1", "SP"}
 EUSKOREGITE_SOURCE_NAME = "Eusko Jaurlaritza - Euskoregite (Open Data Euskadi)"
+
+VALENCIA_WFS_BASE = (
+    "https://terramapas.icv.gva.es/0801_GESIEE"
+    "?service=WFS&version=2.0.0&request=GetFeature"
+    "&typeNames=ms:GESIEE.Informes"
+    "&propertyName=inf_cpro,inf_cmun,anyo_construccion,fecha_caducidad,estado_intu"
+)
+VALENCIA_SOURCE_NAME = "Generalitat Valenciana - IEEV.CV (ICV WFS)"
 
 # Reference sample dataset representing real open data extracts from Madrid, Barcelona, Euskadi, and Valencia
 SAMPLE_MUNICIPAL_ITE_RECORDS = [
@@ -445,12 +457,146 @@ def sync_observatory_ite_sqlite(db_path: str, aggregates: dict[str, dict], sourc
     return updated
 
 
+def fetch_valencia_iee_aggregates(page_size: int = 5000, timeout: int = 45) -> tuple[dict[str, dict], str]:
+    """Downloads official Comunitat Valenciana IEEV.CV WFS records and aggregates by 5-digit INE code."""
+    ctx = ssl.create_default_context()
+    current_year = datetime.date.today().year
+    source_date = datetime.date.today().isoformat()
+    aggregates: dict[str, dict] = {}
+    start_index = 0
+    total_fetched = 0
+
+    while True:
+        url = f"{VALENCIA_WFS_BASE}&count={page_size}&STARTINDEX={start_index}"
+        print(f"Downloading Comunitat Valenciana IEEV.CV WFS page (start={start_index})...")
+        req = urllib.request.Request(
+            url,
+            headers={"User-Agent": "OpenBarrio-ETL/2.0 (Civic Tech Open Data; +https://openbarrio.org)"},
+        )
+        with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
+            xml_bytes = resp.read()
+
+        root = ET.fromstring(xml_bytes)
+        members = root.findall(".//{http://mapserver.gis.umn.edu/mapserver}GESIEE.Informes")
+        if not members:
+            break
+
+        for feat in members:
+            cpro = (feat.findtext("{http://mapserver.gis.umn.edu/mapserver}inf_cpro") or "").strip()
+            cmun = (feat.findtext("{http://mapserver.gis.umn.edu/mapserver}inf_cmun") or "").strip()
+            if not cpro or not cmun:
+                continue
+            ine_code = f"{cpro.zfill(2)}{cmun.zfill(3)}"
+            bucket = aggregates.setdefault(
+                ine_code,
+                {
+                    "municipality_code": ine_code,
+                    "total_records": 0,
+                    "overdue_or_unfavorable_count": 0,
+                    "preventive_age_alert_count": 0,
+                },
+            )
+            bucket["total_records"] += 1
+
+            estado_intu = (feat.findtext("{http://mapserver.gis.umn.edu/mapserver}estado_intu") or "").strip().lower()
+            fecha_cad = (feat.findtext("{http://mapserver.gis.umn.edu/mapserver}fecha_caducidad") or "").strip()
+            anyo_raw = (feat.findtext("{http://mapserver.gis.umn.edu/mapserver}anyo_construccion") or "").strip()
+
+            is_overdue = "sin ejecutar" in estado_intu
+            if not is_overdue and len(fecha_cad) >= 4 and fecha_cad[:4].isdigit():
+                if int(fecha_cad[:4]) < current_year:
+                    is_overdue = True
+            if is_overdue:
+                bucket["overdue_or_unfavorable_count"] += 1
+
+            is_preventive = is_overdue
+            if not is_preventive and anyo_raw[:4].isdigit():
+                built_year = int(anyo_raw[:4])
+                if 1500 <= built_year <= current_year - 50:
+                    is_preventive = True
+            if not is_preventive and len(fecha_cad) >= 4 and fecha_cad[:4].isdigit():
+                if int(fecha_cad[:4]) <= current_year + 5:
+                    is_preventive = True
+
+            if is_preventive:
+                bucket["preventive_age_alert_count"] += 1
+
+        total_fetched += len(members)
+        if len(members) < page_size:
+            break
+        start_index += len(members)
+
+    print(f"  Loaded {total_fetched} official IEEV.CV building reports across {len(aggregates)} municipalities.")
+    return aggregates, source_date
+
+
+def generate_valencia_ite_sql(aggregates: dict[str, dict], source_date: str) -> str:
+    """Generates idempotent SQL updates for municipal_observatory_aggregates from IEEV.CV aggregates."""
+    lines = [
+        "-- OpenBarrio Municipal Observatory ITE/IEE Aggregates (Generalitat Valenciana - IEEV.CV)",
+        f"-- Source date: {source_date}",
+    ]
+    for code, agg in aggregates.items():
+        lines.append(
+            "UPDATE municipal_observatory_aggregates SET "
+            f"ite_total_records = {agg['total_records']}, "
+            f"ite_overdue_or_unfavorable_count = {agg['overdue_or_unfavorable_count']}, "
+            f"ite_preventive_age_alert_count = {agg['preventive_age_alert_count']}, "
+            "ite_coverage_pct = 100, "
+            f"ite_source_name = '{VALENCIA_SOURCE_NAME}', "
+            f"ite_source_date = '{source_date}' "
+            f"WHERE municipality_code = '{code}';"
+        )
+    return "\n".join(lines) + "\n"
+
+
+def sync_valencia_ite_sqlite(db_path: str, aggregates: dict[str, dict], source_date: str) -> int:
+    """Updates municipal_observatory_aggregates in SQLite for Comunitat Valenciana municipalities."""
+    if not os.path.exists(db_path):
+        print(f"Target database not found at {db_path}. Skipping Valencia observatory sync.")
+        return 0
+
+    conn = sqlite3.connect(db_path)
+    cursor = conn.cursor()
+    updated = 0
+    for code, agg in aggregates.items():
+        cursor.execute(
+            """
+            UPDATE municipal_observatory_aggregates
+            SET ite_total_records = ?,
+                ite_overdue_or_unfavorable_count = ?,
+                ite_preventive_age_alert_count = ?,
+                ite_coverage_pct = 100,
+                ite_source_name = ?,
+                ite_source_date = ?,
+                updated_at = CURRENT_TIMESTAMP
+            WHERE municipality_code = ?
+            """,
+            (
+                agg["total_records"],
+                agg["overdue_or_unfavorable_count"],
+                agg["preventive_age_alert_count"],
+                VALENCIA_SOURCE_NAME,
+                source_date,
+                code,
+            ),
+        )
+        updated += cursor.rowcount
+
+    conn.commit()
+    conn.close()
+    print(f"Synchronized IEEV.CV aggregates for {updated} Comunitat Valenciana municipalities in {db_path}")
+    return updated
+
+
 def main():
     parser = argparse.ArgumentParser(description="Process and normalize municipal ITE/IEE inspection records.")
     parser.add_argument("--output-sql", default=DEFAULT_OUTPUT_SQL, help="Output path for SQL migration script.")
     parser.add_argument("--output-observatory-sql", default=DEFAULT_OBSERVATORY_SQL, help="Output path for Euskoregite observatory SQL updates.")
+    parser.add_argument("--output-valencia-sql", default=DEFAULT_VALENCIA_SQL, help="Output path for Comunitat Valenciana IEEV.CV observatory SQL updates.")
     parser.add_argument("--sync-db", action="store_true", help="Sync directly with data/openbarrio.sqlite.")
     parser.add_argument("--fetch-euskadi", action="store_true", help="Fetch live Euskoregite ITE/IEE datasets from Open Data Euskadi.")
+    parser.add_argument("--fetch-valencia", action="store_true", help="Fetch live IEEV.CV IEE datasets from ICV WFS.")
     parser.add_argument("--input-file", help="Optional CSV or JSON file containing municipal ITE records.")
     args = parser.parse_args()
 
@@ -501,6 +647,18 @@ def main():
         print(f"Wrote Euskoregite observatory SQL ({len(aggregates)} municipalities) to {args.output_observatory_sql}")
         if args.sync_db:
             sync_observatory_ite_sqlite(LOCAL_DB_PATH, aggregates, source_date)
+
+    if args.fetch_valencia:
+        val_aggs, val_date = fetch_valencia_iee_aggregates()
+        val_sql = generate_valencia_ite_sql(val_aggs, val_date)
+        val_dir = os.path.dirname(args.output_valencia_sql)
+        if val_dir and not os.path.exists(val_dir):
+            os.makedirs(val_dir, exist_ok=True)
+        with open(args.output_valencia_sql, "w", encoding="utf-8") as f:
+            f.write(val_sql)
+        print(f"Wrote IEEV.CV observatory SQL ({len(val_aggs)} municipalities) to {args.output_valencia_sql}")
+        if args.sync_db:
+            sync_valencia_ite_sqlite(LOCAL_DB_PATH, val_aggs, val_date)
 
 if __name__ == "__main__":
     main()

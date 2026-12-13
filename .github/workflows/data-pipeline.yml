@@ -409,8 +409,10 @@ jobs:
         run: |
           python3 packages/etl/src/process_municipal_ite.py \
             --fetch-euskadi \
+            --fetch-valencia \
             --output-sql packages/etl/dist/municipal_ite.sql \
-            --output-observatory-sql packages/etl/dist/observatory_ite_euskadi.sql
+            --output-observatory-sql packages/etl/dist/observatory_ite_euskadi.sql \
+            --output-valencia-sql packages/etl/dist/observatory_ite_valencia.sql
 
       - name: Process IGN NCSE-02 Seismic Hazard Catalog
         run: |
@@ -431,6 +433,7 @@ jobs:
             packages/etl/dist/energy_certificates.sql
             packages/etl/dist/municipal_ite.sql
             packages/etl/dist/observatory_ite_euskadi.sql
+            packages/etl/dist/observatory_ite_valencia.sql
             packages/etl/dist/ign_seismic.sql
           retention-days: 7
 
@@ -722,6 +725,10 @@ jobs:
           if [ -f "$OBS_ITE_FILE" ]; then
             cd apps/api && npx wrangler d1 execute openbarrio-d1 --file="$OBS_ITE_FILE" --remote --yes && cd "${{ github.workspace }}"
           fi
+          VAL_ITE_FILE="${{ github.workspace }}/packages/etl/dist/observatory_ite_valencia.sql"
+          if [ -f "$VAL_ITE_FILE" ]; then
+            cd apps/api && npx wrangler d1 execute openbarrio-d1 --file="$VAL_ITE_FILE" --remote --yes && cd "${{ github.workspace }}"
+          fi
           if [ -d "${{ github.workspace }}/packages/etl/chunks/ign_seismic" ]; then
             node "${{ github.workspace }}/scripts/apply-d1-chunks.mjs" "${{ github.workspace }}/packages/etl/chunks/ign_seismic" --remote
           elif [ -f "$SEISMIC_FILE" ]; then
@@ -877,6 +884,7 @@ jobs:
             packages/etl/dist/energy_certificates.sql
             packages/etl/dist/municipal_ite.sql
             packages/etl/dist/observatory_ite_euskadi.sql
+            packages/etl/dist/observatory_ite_valencia.sql
             packages/etl/dist/ign_seismic.sql
             packages/etl/dist/snczi_risk.sql
             packages/etl/dist/sica_noise.sql
