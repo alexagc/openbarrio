@@ -43,6 +43,7 @@ export interface CloudflareEnv {
   ALLOWED_ORIGINS?: string;
   COPILOT_ENABLED?: string;
   COPILOT_MODEL?: string;
+  COPILOT_LOCAL_LLM_URL?: string;
 }
 
 export interface ScheduledController {

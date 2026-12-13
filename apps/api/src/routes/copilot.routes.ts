@@ -116,7 +116,7 @@ async function computeSha256Hex(input: string): Promise<string> {
 }
 
 async function isCopilotEnabled(env?: CloudflareEnv, db?: D1Database): Promise<boolean> {
-  const envEnabled = env?.COPILOT_ENABLED === 'true';
+  const envEnabled = (env?.COPILOT_ENABLED ?? process.env.COPILOT_ENABLED) === 'true';
   if (!envEnabled) {
     return false;
   }

@@ -36,28 +36,61 @@ export class WorkersAiCopilotProvider implements ICopilotProvider {
     lang: CopilotLanguage;
     env?: CloudflareEnv;
   }): Promise<{ rawText: string; model: string }> {
-    const model = input.env?.COPILOT_MODEL || DEFAULT_COPILOT_MODEL;
-    if (!input.env?.AI) {
-      throw new Error('Cloudflare Workers AI binding (env.AI) is not configured');
+    const model = input.env?.COPILOT_MODEL || process.env.COPILOT_MODEL || DEFAULT_COPILOT_MODEL;
+    if (input.env?.AI) {
+      const result = (await input.env.AI.run(model, {
+        messages: [
+          { role: 'system', content: buildClosedRagSystemPrompt(input.lang) },
+          { role: 'user', content: buildClosedRagUserPrompt(input.question, input.facts) },
+        ],
+        temperature: 0,
+        max_tokens: 450,
+      })) as { response?: string } | string | null;
+
+      const rawText =
+        typeof result === 'string'
+          ? result
+          : typeof result?.response === 'string'
+            ? result.response
+            : '';
+
+      return { rawText, model };
     }
 
-    const result = (await input.env.AI.run(model, {
-      messages: [
-        { role: 'system', content: buildClosedRagSystemPrompt(input.lang) },
-        { role: 'user', content: buildClosedRagUserPrompt(input.question, input.facts) },
-      ],
-      temperature: 0,
-      max_tokens: 450,
-    })) as { response?: string } | string | null;
+    const localUrl = input.env?.COPILOT_LOCAL_LLM_URL || process.env.COPILOT_LOCAL_LLM_URL;
+    if (localUrl) {
+      const response = await fetch(localUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: 'system', content: buildClosedRagSystemPrompt(input.lang) },
+            { role: 'user', content: buildClosedRagUserPrompt(input.question, input.facts) },
+          ],
+          temperature: 0,
+          max_tokens: 450,
+        }),
+      });
+      if (!response.ok) {
+        throw new Error(`Local LLM endpoint returned HTTP ${response.status}`);
+      }
+      const data = (await response.json()) as {
+        choices?: Array<{ message?: { content?: string } }>;
+      };
+      const rawText = data.choices?.[0]?.message?.content || '';
+      return { rawText, model };
+    }
 
-    const rawText =
-      typeof result === 'string'
-        ? result
-        : typeof result?.response === 'string'
-          ? result.response
-          : '';
+    if (process.env.NODE_ENV === 'development') {
+      const selected = input.facts.slice(0, 4);
+      return {
+        rawText: selected.map((f) => `${f.statement} [${f.id}]`).join(' '),
+        model: 'local-dossier-summary-v2',
+      };
+    }
 
-    return { rawText, model };
+    throw new Error('Cloudflare Workers AI binding (env.AI) is not configured');
   }
 }
 
