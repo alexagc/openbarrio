@@ -44,8 +44,25 @@ export function VerifiedAgencyCardView({ refcat }: VerifiedAgencyCardViewProps) 
   };
 
   useEffect(() => {
-    fetchCard();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    let active = true;
+    setLoading(true);
+    apiClient
+      .getVerifiedAgencyCard(refcat)
+      .then((res) => {
+        if (active) {
+          setCard(res);
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setCard(null);
+          setLoading(false);
+        }
+      });
+    return () => {
+      active = false;
+    };
   }, [refcat]);
 
   const embedSnippet = `<script src="https://api.openbarrio.org/api/v1/widget/verified-card.js" defer referrerpolicy="no-referrer"></script>\n<openbarrio-verified-card refcat="${refcat}"${isRental ? ' is-rental="true"' : ''}${disclosedSerpavi ? ' disclosed-serpavi="true"' : ''}></openbarrio-verified-card>`;
