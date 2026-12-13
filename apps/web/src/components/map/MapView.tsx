@@ -271,9 +271,6 @@ export function MapView({
     const source = map.getSource('air-quality-stations-source') as
       | { setData?: (data: unknown) => void }
       | undefined;
-    const camsSource = map.getSource('air-quality-cams-source') as
-      | { setData?: (data: unknown) => void }
-      | undefined;
     if (!source || typeof source.setData !== 'function') return;
 
     const tilesBase = (
@@ -292,19 +289,6 @@ export function MapView({
       .catch(() => {
         // Non-blocking fallback when stations GeoJSON is unavailable in dev
       });
-
-    if (camsSource && typeof camsSource.setData === 'function') {
-      fetch(`${tilesBase}/air_quality_cams.geojson`)
-        .then((res) => (res.ok ? res.json() : null))
-        .then((geojson) => {
-          if (!cancelled && geojson && geojson.type === 'FeatureCollection') {
-            camsSource.setData?.(geojson);
-          }
-        })
-        .catch(() => {
-          // Non-blocking fallback when CAMS grid GeoJSON is unavailable
-        });
-    }
     return () => {
       cancelled = true;
     };

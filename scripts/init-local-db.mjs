@@ -649,8 +649,7 @@ if (secAfter === 0) {
 const aqCount = Number(db.prepare('SELECT count(*) as total FROM air_quality_stations').get()?.total || 0);
 const camsCount = Number(db.prepare('SELECT count(*) as total FROM air_quality_cams_grid').get()?.total || 0);
 const localAqGeojson = path.resolve(process.cwd(), 'data/air_quality_stations.geojson');
-const localCamsGeojson = path.resolve(process.cwd(), 'data/air_quality_cams.geojson');
-if (aqCount < 100 || !fs.existsSync(localAqGeojson) || ((camsCount < 100 || !fs.existsSync(localCamsGeojson)) && Boolean(process.env.ADS_API_KEY))) {
+if (aqCount < 100 || !fs.existsSync(localAqGeojson) || (camsCount < 100 && Boolean(process.env.ADS_API_KEY))) {
   console.log('🌬️ Syncing live MITECO official air quality stations (783+ stations)...');
   tryRunEtl('packages/etl/src/process_air_quality.py', ['--output-dir', etlDistDir]);
   const aqSql = path.join(etlDistDir, 'air_quality_stations.sql');
@@ -660,10 +659,6 @@ if (aqCount < 100 || !fs.existsSync(localAqGeojson) || ((camsCount < 100 || !fs.
   const builtGeojson = path.join(etlDistDir, 'air_quality_stations.geojson');
   if (fs.existsSync(builtGeojson)) {
     fs.copyFileSync(builtGeojson, localAqGeojson);
-  }
-  const builtCamsGeojson = path.join(etlDistDir, 'air_quality_cams.geojson');
-  if (fs.existsSync(builtCamsGeojson)) {
-    fs.copyFileSync(builtCamsGeojson, localCamsGeojson);
   }
 }
 

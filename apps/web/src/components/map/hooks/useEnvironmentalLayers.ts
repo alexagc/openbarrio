@@ -237,14 +237,7 @@ export function useEnvironmentalLayers({
         );
       }
 
-      // 5. Copernicus CAMS 10x10 km regional heatmap + MITECO Air Quality Station Markers
-      if (map.getLayer('air-quality-cams-heatmap')) {
-        map.setLayoutProperty(
-          'air-quality-cams-heatmap',
-          'visibility',
-          showAirQuality ? 'visible' : 'none'
-        );
-      }
+      // 5. MITECO Air Quality Station Markers (non-interpolated point resolution)
       if (map.getLayer('air-quality-stations-halo')) {
         map.setLayoutProperty(
           'air-quality-stations-halo',
