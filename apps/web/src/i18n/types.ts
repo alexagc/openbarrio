@@ -1353,6 +1353,7 @@ export interface TranslationSchema {
   airQualityCard: {
     title: string;
     subtitle: string;
+    subtitleCams: string;
     aqiLabel: string;
     categories: {
       GOOD: string;
@@ -1367,6 +1368,7 @@ export interface TranslationSchema {
     outOfCoverageBody: string;
     unavailableBody: string;
     stationLabel: string;
+    cellLabel: string;
     distanceKmLabel: string;
     sourceDateLabel: string;
     pollutantsTitle: string;
@@ -1376,6 +1378,7 @@ export interface TranslationSchema {
     o3Label: string;
     so2Label: string;
     coverageNote: string;
+    coverageNoteCams: string;
   };
   publicTransparency: {
     seoTitle: string;

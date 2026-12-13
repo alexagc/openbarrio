@@ -1484,6 +1484,7 @@ export const en: TranslationSchema = {
   airQualityCard: {
     title: 'Air Quality & Environmental Health',
     subtitle: 'Official MITECO Monitoring Network · No deceptive interpolation',
+    subtitleCams: 'Copernicus CAMS European Regional Grid (10×10 km) · No MITECO station within 15 km',
     aqiLabel: 'European AQI',
     categories: {
       GOOD: 'Good',
@@ -1507,6 +1508,8 @@ export const en: TranslationSchema = {
     o3Label: 'O₃',
     so2Label: 'SO₂',
     coverageNote: 'MITECO point-station coverage: 41.2% of Spanish municipalities within 15 km. Only measurements ≤ 15 km contribute to the environmental sub-score.',
+    cellLabel: 'Grid Cell / Coordinates',
+    coverageNoteCams: 'Copernicus CAMS regional satellite grid (0.1° · ~10×10 km). Informative only: does not alter the environmental sub-score.',
   },
   publicTransparency: {
     seoTitle: 'Transparency, Infrastructure Costs & Neutrality | OpenBarrio',
