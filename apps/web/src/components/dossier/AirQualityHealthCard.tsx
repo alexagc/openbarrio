@@ -43,7 +43,7 @@ export function AirQualityHealthCard({ airQuality, layerStatus }: AirQualityHeal
             </h3>
           </div>
           <p className="text-[11px] text-on-surface-variant mt-0.5">
-            {t('airQualityCard.subtitle')}
+            {isCams ? t('airQualityCard.subtitleCams') : t('airQualityCard.subtitle')}
           </p>
         </div>
 
@@ -99,7 +99,7 @@ export function AirQualityHealthCard({ airQuality, layerStatus }: AirQualityHeal
 
             <div className="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant">
               <span className="text-[10px] font-mono text-outline uppercase block">
-                {t('airQualityCard.stationLabel')}
+                {isCams ? t('airQualityCard.cellLabel') : t('airQualityCard.stationLabel')}
               </span>
               <span className="font-semibold text-on-surface mt-0.5 block truncate" title={airQuality.stationName}>
                 {airQuality.stationName}
@@ -154,7 +154,7 @@ export function AirQualityHealthCard({ airQuality, layerStatus }: AirQualityHeal
       )}
 
       <p className="text-[10px] font-mono text-outline">
-        {t('airQualityCard.coverageNote')}
+        {isCams ? t('airQualityCard.coverageNoteCams') : t('airQualityCard.coverageNote')}
       </p>
     </section>
   );

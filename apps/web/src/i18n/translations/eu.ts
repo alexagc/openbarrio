@@ -1481,6 +1481,7 @@ export const eu: TranslationSchema = {
   airQualityCard: {
     title: 'Airearen Kalitatea eta Ingurumen Osasuna',
     subtitle: 'Airearen Kalitatearen Sare Ofiziala (MITECO) · Interpolazio engainagarririk gabe',
+    subtitleCams: 'Copernicus CAMS Europako Eskualdeko Sarea (10×10 km) · MITECO estaziorik gabe ≤ 15 km-ra',
     aqiLabel: 'Europako ICA indizea',
     categories: {
       GOOD: 'Ona',
@@ -1504,6 +1505,8 @@ export const eu: TranslationSchema = {
     o3Label: 'O₃',
     so2Label: 'SO₂',
     coverageNote: 'MITECO puntu-estazioen estaldura: Espainiako udalerrien %41,2 15 km barruan. ≤ 15 km-ko neurketek soilik hartzen dute parte ingurumen-azpipuntuan.',
+    cellLabel: 'Gelaxka / Koordenatuak',
+    coverageNoteCams: 'Copernicus CAMS eskualdeko satelite-estaldura (0,1° · ~10×10 km). Informatiboa soilik: ez du ingurumen-azpipuntua aldatzen.',
   },
   publicTransparency: {
     seoTitle: 'Gardentasuna, Kostuak eta Neutraltasuna | OpenBarrio',

@@ -482,7 +482,9 @@ export function PillarCards({
                   {`${aqi.aqiIndex} AQI · ${aqi.category === 'GOOD' ? 'Buena' : aqi.category === 'FAIR' ? 'Razonable' : 'Moderada'}`}
                 </span>
                 <span className="text-[10px] text-outline block mt-0.5 truncate" title={aqi.stationName}>
-                  {aqi.stationName ? `Estación ${aqi.stationName}` : 'MITECO ICA'}
+                  {aqi.resolution === 'cams_grid_10km' || aqi.informativeOnly
+                    ? (aqi.stationName || 'Copernicus CAMS')
+                    : (aqi.stationName ? `Estación ${aqi.stationName}` : 'MITECO ICA')}
                 </span>
               </div>
             ) : (

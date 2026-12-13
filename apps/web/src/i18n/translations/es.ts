@@ -1484,6 +1484,7 @@ export const es: TranslationSchema = {
   airQualityCard: {
     title: 'Calidad del Aire y Salud Ambiental',
     subtitle: 'Red Oficial de Calidad del Aire (MITECO) · Sin interpolación engañosa',
+    subtitleCams: 'Malla Regional Europea Copernicus CAMS (10×10 km) · Sin estación MITECO a ≤ 15 km',
     aqiLabel: 'Índice Europeo ICA',
     categories: {
       GOOD: 'Buena',
@@ -1507,6 +1508,8 @@ export const es: TranslationSchema = {
     o3Label: 'O₃',
     so2Label: 'SO₂',
     coverageNote: 'Cobertura de estaciones puntuales MITECO: 41,2 % de los municipios españoles dentro de 15 km. Solo las mediciones ≤ 15 km participan en el subpilar ambiental.',
+    cellLabel: 'Celda / Coordenadas',
+    coverageNoteCams: 'Cobertura satelital regional Copernicus CAMS (0,1° · ~10×10 km). Solo informativa: no altera el subpilar ambiental.',
   },
   publicTransparency: {
     seoTitle: 'Transparencia, Costes y Neutralidad | OpenBarrio',
