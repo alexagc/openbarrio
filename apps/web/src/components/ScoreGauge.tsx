@@ -103,10 +103,10 @@ export function ScoreGauge({
 
   // Resolve subscores faithfully without inventing neutral placeholders when missing
   const subscores: AuditSubscores = score.subscores ?? {
-    building: score.buildingHealthScore ?? 0,
+    building: 0,
     connectivity: 0,
-    environmental: Math.round(((score.acousticComfortScore ?? 0) + (score.climateSafetyScore ?? 0)) / 2),
-    socioeconomic: score.socioeconomicScore ?? 0,
+    environmental: 0,
+    socioeconomic: 0,
     urbanPlanning: 0,
   };
 
@@ -247,7 +247,7 @@ export function ScoreGauge({
               <span className={pillarAvailability?.socioeconomic === false ? 'text-outline' : 'text-on-surface font-semibold'}>
                 {pillarAvailability?.socioeconomic === false
                   ? t('uncertainty.notAvailableShort')
-                  : `${score.socioeconomicScore}/100`}
+                  : `${subscores.socioeconomic}/100`}
               </span>
             </div>
             <div className="w-full h-1.5 bg-surface-variant rounded-full overflow-hidden">
@@ -256,7 +256,7 @@ export function ScoreGauge({
                   pillarAvailability?.socioeconomic === false ? 'bg-outline/40' : 'bg-primary'
                 }`}
                 style={{
-                  width: `${pillarAvailability?.socioeconomic === false ? 0 : score.socioeconomicScore}%`,
+                  width: `${pillarAvailability?.socioeconomic === false ? 0 : subscores.socioeconomic}%`,
                 }}
               />
             </div>
@@ -274,12 +274,12 @@ export function ScoreGauge({
                       ? 'Seguridad Estructural & RSCIEI'
                       : 'Salud Edificatoria & Tejido'}
               </span>
-              <span className="text-on-surface font-semibold">{score.buildingHealthScore}/100</span>
+              <span className="text-on-surface font-semibold">{subscores.building}/100</span>
             </div>
             <div className="w-full h-1.5 bg-surface-variant rounded-full overflow-hidden">
               <div
                 className="h-full bg-primary rounded-full transition-all duration-700"
-                style={{ width: `${score.buildingHealthScore}%` }}
+                style={{ width: `${subscores.building}%` }}
               />
             </div>
           </div>
@@ -297,7 +297,7 @@ export function ScoreGauge({
               >
                 {layers?.sica && !isLayerUsable(layers.sica.status)
                   ? t('uncertainty.notAvailableShort')
-                  : `${score.acousticComfortScore}/100`}
+                  : `${subscores.environmental}/100`}
               </span>
             </div>
             <div className="w-full h-1.5 bg-surface-variant rounded-full overflow-hidden">
@@ -308,7 +308,7 @@ export function ScoreGauge({
                     : 'bg-secondary-container'
                 }`}
                 style={{
-                  width: `${layers?.sica && !isLayerUsable(layers.sica.status) ? 0 : score.acousticComfortScore}%`,
+                  width: `${layers?.sica && !isLayerUsable(layers.sica.status) ? 0 : subscores.environmental}%`,
                 }}
               />
             </div>
@@ -327,7 +327,7 @@ export function ScoreGauge({
               >
                 {layers?.snczi && !isLayerUsable(layers.snczi.status)
                   ? t('uncertainty.notAvailableShort')
-                  : `${score.climateSafetyScore}/100`}
+                  : `${subscores.environmental}/100`}
               </span>
             </div>
             <div className="w-full h-1.5 bg-surface-variant rounded-full overflow-hidden">
@@ -338,7 +338,7 @@ export function ScoreGauge({
                     : 'bg-primary-fixed'
                 }`}
                 style={{
-                  width: `${layers?.snczi && !isLayerUsable(layers.snczi.status) ? 0 : score.climateSafetyScore}%`,
+                  width: `${layers?.snczi && !isLayerUsable(layers.snczi.status) ? 0 : subscores.environmental}%`,
                 }}
               />
             </div>

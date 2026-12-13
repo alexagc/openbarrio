@@ -20,6 +20,7 @@ export interface WorkspaceState {
   // Navigation & Views
   viewMode: ViewMode;
   municipalitySlug?: string;
+  verifiedCardRefcat?: string;
   isEmbed?: boolean;
   activeTab: 'dossier' | 'map';
   dossierTab: DossierTab;
@@ -52,6 +53,7 @@ export interface WorkspaceState {
   // Actions
   setViewMode: (mode: ViewMode) => void;
   setMunicipalitySlug: (slug: string) => void;
+  setVerifiedCardRefcat: (refcat: string) => void;
   setIsEmbed: (isEmbed: boolean) => void;
   setActiveTab: (tab: 'dossier' | 'map') => void;
   setDossierTab: (tab: DossierTab) => void;
@@ -98,6 +100,7 @@ const initialUrl = parseUrlState();
 export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   viewMode: initialUrl.viewMode,
   municipalitySlug: initialUrl.municipalitySlug,
+  verifiedCardRefcat: initialUrl.verifiedCardRefcat,
   isEmbed: initialUrl.isEmbed,
   activeTab: initialUrl.activeTab,
   dossierTab: initialUrl.dossierTab,
@@ -130,6 +133,10 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
 
   setMunicipalitySlug: (municipalitySlug) => {
     set({ municipalitySlug });
+  },
+
+  setVerifiedCardRefcat: (verifiedCardRefcat) => {
+    set({ verifiedCardRefcat });
   },
 
   setIsEmbed: (isEmbed) => {
@@ -395,11 +402,14 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
       viewMode === 'methodology' ||
       viewMode === 'privacy' ||
       viewMode === 'tool-nota-simple' ||
-      viewMode === 'open-data'
+      viewMode === 'open-data' ||
+      viewMode === 'observatory' ||
+      viewMode === 'verified-card'
     ) {
       const curPath = window.location.pathname;
       const parsed = parseLocalizedRoute(curPath, window.location.search);
-      if (parsed.viewMode !== viewMode) {
+      const currentVerifiedRef = get().verifiedCardRefcat;
+      if (parsed.viewMode !== viewMode || (viewMode === 'verified-card' && parsed.refcat !== currentVerifiedRef)) {
         let lang: SupportedLanguage = 'es';
         try {
           const saved = localStorage.getItem('openbarrio_lang');
@@ -409,7 +419,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
         } catch {
           // Ignore storage error
         }
-        const target = getLocalizedPath(viewMode, lang);
+        const target = getLocalizedPath(viewMode, lang, { refcat: currentVerifiedRef });
         if (replace) window.history.replaceState({ openbarrio: true }, '', target);
         else window.history.pushState({ openbarrio: true }, '', target);
       }
@@ -508,6 +518,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
     set({
       viewMode: state.viewMode,
       municipalitySlug: state.municipalitySlug,
+      verifiedCardRefcat: state.verifiedCardRefcat,
       isEmbed: state.isEmbed,
       activeTab: state.activeTab,
       dossierTab: state.dossierTab,
@@ -518,9 +529,9 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
       compareRefs: state.compare,
     });
 
-    if (state.refcat) {
+    if (state.refcat && state.viewMode !== 'verified-card') {
       get().loadAuditByRefcat(state.refcat, state.coords);
-    } else if (state.coords) {
+    } else if (state.coords && state.viewMode !== 'verified-card') {
       get().loadAuditByCoords(state.coords.lat, state.coords.lon);
     }
 
@@ -552,4 +563,5 @@ export const useDuelCandidateB = () => useWorkspaceStore((state) => state.duelCa
 export const useIsLoadingDuelB = () => useWorkspaceStore((state) => state.isLoadingDuelB);
 export const useIsCertifiedPdfOpen = () => useWorkspaceStore((state) => state.isCertifiedPdfOpen);
 export const useMunicipalitySlug = () => useWorkspaceStore((state) => state.municipalitySlug);
+export const useVerifiedCardRefcat = () => useWorkspaceStore((state) => state.verifiedCardRefcat);
 export const useIsEmbed = () => useWorkspaceStore((state) => state.isEmbed);

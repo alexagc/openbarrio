@@ -6,7 +6,7 @@
  * - Stale-while-revalidate for same-origin static assets; shell fallback for offline navigation
  */
 
-const APP_VERSION = '1.7.0';
+const APP_VERSION = '2.0.0';
 const SHELL_CACHE_PREFIX = 'ob-shell-v';
 const SHELL_CACHE_NAME = SHELL_CACHE_PREFIX + APP_VERSION;
 
@@ -23,6 +23,7 @@ const EXCLUDED_PATH_PREFIXES = [
   '/api/v1/listing/resolve',
   '/api/v1/telemetry',
   '/api/v1/status/sources',
+  '/api/v1/copilot',
   '/api/v1/tiles',
 ];
 

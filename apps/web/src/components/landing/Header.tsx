@@ -212,6 +212,27 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMap }) => {
                 type="button"
                 onClick={() => {
                   setIsToolsOpen(false);
+                  setViewMode('observatory');
+                }}
+                className="w-full flex items-start gap-3 p-2.5 rounded-xl hover:bg-surface-container text-left transition-colors group cursor-pointer"
+              >
+                <div className="p-2 rounded-lg bg-emerald-500/15 text-emerald-400 shrink-0 mt-0.5">
+                  <Building2 className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="text-xs font-bold text-on-surface group-hover:text-emerald-400 transition-colors">
+                    {t('nav.toolsObservatory')}
+                  </div>
+                  <div className="text-[11px] text-on-surface-variant leading-tight">
+                    {t('nav.toolsObservatoryDesc')}
+                  </div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsToolsOpen(false);
                   setViewMode('municipios-directory' as any);
                 }}
                 className="w-full flex items-start gap-3 p-2.5 rounded-xl hover:bg-surface-container text-left transition-colors group cursor-pointer"
