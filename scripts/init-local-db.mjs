@@ -737,7 +737,7 @@ if (obsCount < 8000) {
       g.province_name AS autonomous_community,
       COALESCE(ite.total_ite, 0) AS ite_total_records,
       COALESCE(ite.bad_ite, 0) AS ite_overdue_or_unfavorable_count,
-      COALESCE(ite.bad_ite, 0) AS ite_preventive_age_alert_count,
+      COALESCE(ite.preventive_ite, 0) AS ite_preventive_age_alert_count,
       CASE WHEN COALESCE(ite.total_ite, 0) > 0 THEN 100 ELSE 0 END AS ite_coverage_pct,
       CASE WHEN COALESCE(ite.total_ite, 0) > 0 THEN 'Municipal ITE/IEE Open Registry' ELSE 'Pending municipal ITE/IEE open registry' END AS ite_source_name,
       '2026-10-01' AS ite_source_date,
@@ -763,7 +763,8 @@ if (obsCount < 8000) {
       SELECT
         municipality,
         COUNT(*) AS total_ite,
-        SUM(CASE WHEN status IN ('UNFAVORABLE', 'PENDING') THEN 1 ELSE 0 END) AS bad_ite
+        SUM(CASE WHEN status IN ('UNFAVORABLE', 'PENDING') OR next_inspection_due_year < 2026 THEN 1 ELSE 0 END) AS bad_ite,
+        SUM(CASE WHEN status IN ('UNFAVORABLE', 'PENDING') OR has_defects = 1 OR next_inspection_due_year <= 2031 THEN 1 ELSE 0 END) AS preventive_ite
       FROM municipal_ite_records
       GROUP BY municipality
     ) ite ON lower(ite.municipality) = lower(g.municipality_name);
