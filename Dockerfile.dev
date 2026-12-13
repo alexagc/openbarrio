@@ -13,7 +13,7 @@ RUN apt-get update && apt-get install -y \
     zlib1g-dev \
     curl \
   && rm -rf /var/lib/apt/lists/* \
-  && pip3 install --no-cache-dir --break-system-packages duckdb \
+  && pip3 install --no-cache-dir --break-system-packages duckdb netCDF4 \
   && python3 -c "import duckdb; c = duckdb.connect(); c.execute('INSTALL spatial;')" \
   && git clone --depth 1 https://github.com/felt/tippecanoe.git /tmp/tippecanoe \
   && make -C /tmp/tippecanoe -j"$(nproc)" \
