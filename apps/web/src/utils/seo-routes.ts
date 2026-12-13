@@ -141,6 +141,15 @@ export const SEO_ROUTE_DEFINITIONS: RouteSlugMapping[] = [
     eu: '/udalerriak',
     aliases: ['/directorio-municipios', '/ciudades', '/udalerri-direktorioa'],
   },
+  {
+    viewMode: 'observatory',
+    es: '/observatorio',
+    en: '/observatory',
+    ca: '/observatori',
+    gl: '/gl/observatorio',
+    eu: '/behatokia',
+    aliases: ['/observatorio-municipal', '/housing-observatory'],
+  },
 ];
 
 /**
@@ -166,6 +175,21 @@ export function getLocalizedPath(
         ? '/gl/municipio/'
         : '/municipio/';
     return `${prefix}${slug}${embedSuffix}`;
+  }
+
+  if (viewMode === 'verified-card') {
+    const refcat = params?.refcat || '9872023VH5797S0001WX';
+    const prefix =
+      lang === 'en'
+        ? '/verified-card/'
+        : lang === 'ca'
+        ? '/fitxa/'
+        : lang === 'eu'
+        ? '/fitxa-egiaztatua/'
+        : lang === 'gl'
+        ? '/gl/ficha/'
+        : '/ficha/';
+    return `${prefix}${refcat}${embedSuffix}`;
   }
 
   if (viewMode === 'map') {
@@ -285,6 +309,24 @@ export function parseLocalizedRoute(pathname: string, search = ''): ParsedLocali
     const segments = pathname.split('/').filter(Boolean);
     const refcat = segments[segments.length - 1]?.toUpperCase().trim();
     return { viewMode: 'map', lang, refcat, isEmbed };
+  }
+
+  // 2.5. Verified Agency Card: /ficha/:refcat, /verified-card/:refcat, /fitxa/:refcat, /fitxa-egiaztatua/:refcat
+  if (
+    cleanPath.startsWith('/ficha/') ||
+    cleanPath.startsWith('/verified-card/') ||
+    cleanPath.startsWith('/fitxa/') ||
+    cleanPath.startsWith('/fitxa-egiaztatua/')
+  ) {
+    let lang: SupportedLanguage = explicitLang || 'es';
+    if (!explicitLang) {
+      if (cleanPath.startsWith('/verified-card/')) lang = 'en';
+      else if (cleanPath.startsWith('/fitxa/')) lang = 'ca';
+      else if (cleanPath.startsWith('/fitxa-egiaztatua/')) lang = 'eu';
+    }
+    const segments = pathname.split('/').filter(Boolean);
+    const refcat = segments[segments.length - 1]?.toUpperCase().trim();
+    return { viewMode: 'verified-card', lang, refcat, isEmbed };
   }
 
   // 3. Map views: /map, /mapa

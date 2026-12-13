@@ -13,8 +13,13 @@ export function securityHeadersMiddleware(): MiddlewareHandler {
     // Prevent clickjacking via frame embedding
     c.header('X-Frame-Options', 'DENY');
 
-    // Strict referrer policy protecting query parameters
-    c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
+    // Strict referrer policy protecting query parameters (preserve stricter no-referrer on verified cards/widget)
+    const path = c.req.path;
+    if (path.startsWith('/api/v1/verified-cards/') || path.startsWith('/api/v1/widget/')) {
+      c.header('Referrer-Policy', 'no-referrer');
+    } else if (!c.res.headers.get('Referrer-Policy')) {
+      c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
+    }
 
     // Enforce HTTPS across subdomains with HSTS preload
     c.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');

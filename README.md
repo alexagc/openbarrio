@@ -1,7 +1,7 @@
 # OpenBarrio 🏘️🇪🇸
 
 [![CI Pipeline](https://github.com/alexcg1/openbarrio/actions/workflows/ci.yml/badge.svg)](https://github.com/alexcg1/openbarrio/actions/workflows/ci.yml)
-[![Version: v1.7.0](https://img.shields.io/badge/Version-v1.7.0-blue.svg)](CHANGELOG.md)
+[![Version: v2.0.0](https://img.shields.io/badge/Version-v2.0.0-blue.svg)](CHANGELOG.md)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Runtime: Node.js 22 LTS](https://img.shields.io/badge/Runtime-Node.js_22_LTS-green.svg)](https://nodejs.org/)
 [![Monorepo: pnpm](https://img.shields.io/badge/Monorepo-pnpm_workspaces-orange.svg)](https://pnpm.io/)
@@ -51,6 +51,12 @@ flowchart TD
 
 ## ✨ Key Platform Features
 
+### 00a. Open Platform: Municipal Observatory, Verified Agency Cards & Closed-RAG Copilot (v2.0.0)
+* **Municipal Housing Observatory Pilot (`/observatorio`):** Strictly aggregated municipal indicators from official D1 tables (overdue/unfavorable ITE/IEE, age-based preventive alerts, honest `out_of_coverage` substandard housing indicators, and Ley 12/2023 stressed zones) with k-anonymity cell suppression (`n >= 5`), explicit coverage & source dates, and open CSV/JSON/GeoJSON exports.
+* **Verified Agency Cards & Zero-Tracking Shadow DOM Widget (`/ficha/:refcat`):** Free, non-purchasable seal evaluated deterministically against 5 public objective criteria ([docs/verified-agency-seal.md](docs/verified-agency-seal.md)) without altering `BarrioScore`, paired with `<openbarrio-verified-card>` running inside a closed Shadow DOM (`Referrer-Policy: no-referrer`, zero cookies, zero tracking).
+* **Closed-RAG Explanation Copilot (Workers AI):** Generates plain-language dossier explanations strictly from numbered facts `[F1]..[Fn]` with mandatory sentence citations, localized `"No consta"` fallback, deterministic post-verifier rejecting ungrounded numbers or buy/rent/valuation advice, `(refcat, lang, question, methodologyVersion)` caching, dual kill switch (`COPILOT_ENABLED=false` default), and visible 5-language disclaimer.
+* **Breaking Contract Cleanups (`docs/migration/v2.md`):** Removed legacy transitional `AuditScoreBreakdown` top-level aliases and positional `calculateBarrioScore()` overload; standardized `/api/v1/municipalities/*` errors to RFC 7807 `application/problem+json`.
+
 ### 00. Deep Territory: Pilot Urban Planning, Air Quality & Neutral Security Context (v1.7.0)
 * **WFS/INSPIRE Urban Planning Pilot (`urban_planning.pmtiles` & D1):** Madrid Region (IDEM + Madrid Capital SIGMA) and Basque Country (GeoEuskadi Udalplan) zoning polygons covering **3.02%** of Spanish land area (`431/8,132` munis · `16.93%` tracts), surfaced in the `Planeamiento` map lens and dossier with mandatory *Ayuntamiento* statutory disclaimers and conditional `outOfOrdinanceStatus` (`-10` / `-20`). Regions outside the pilot report `out_of_coverage` honestly.
 * **Non-Interpolated Air Quality (`station_point <= 15 km` + Optional CAMS `10x10 km`):** Official MITECO 783-station monitoring network covering **41.2%** of municipalities within `15 km` (no misleading distant interpolation), paired with optional informative-only Copernicus CAMS `0.1°` regional grids (`0` BarrioScore weight) in the `Salud` map lens and dossier.
@@ -62,7 +68,7 @@ flowchart TD
 * **Public Transparency & Open Governance (`/transparencia`):** Dedicated 5-language view publishing configurable infrastructure cost placeholders, strict algorithmic neutrality policy, links to `/privacidad` and `/metodologia`, alongside `CONTRIBUTING.md`, `GOVERNANCE.md`, `.github/FUNDING.yml`, and generic grant templates in `docs/funding/`.
 
 ### 0. On-Site Decision Platform: Visit Mode PWA, Checklist, Profiles, GTFS Transit & Broadband (v1.5.0)
-* **Offline Visit Mode PWA & Saved Dossiers:** Installable PWA (`manifest.webmanifest`, minimal `sw.js` `ob-shell-v1.7.0` with manual update toast) and IndexedDB dossier storage (`max 10` LRU) allowing offline on-site property visits with zero network calls and cleanly disabled certified PDF export offline.
+* **Offline Visit Mode PWA & Saved Dossiers:** Installable PWA (`manifest.webmanifest`, minimal `sw.js` `ob-shell-v2.0.0` with manual update toast) and IndexedDB dossier storage (`max 10` LRU) allowing offline on-site property visits with zero network calls and cleanly disabled certified PDF export offline.
 * **Deterministic Visit Checklist & Decision Profiles (`v2.2.0`):** Zero-LLM on-site checklist (`generateVisitChecklist()`) combining 13 alert rules with `unverified_<layer>` prompts across all 16 sources plus Markdown/TXT/A4 print exports; 4 buyer/renter profiles (`family`, `investor`, `senior`, `renter`) with URL `?profile=` sync preserving immutable base BarrioScore.
 * **GTFS/NAP Public Transit & SETELECO/CNMC Broadband:** Licensed GTFS stops (`transit_stops`), parametric walk legs (`4.5 km/h`, `1.25x`), and real partial-coverage percentages (`out_of_coverage` when incomplete), alongside SETELECO/CNMC FTTH/5G coverage (`broadband_coverage`) with mandatory granularity disclosure, broadband-only `BROADBAND_STALE_MAX_DAYS = 2190` historical exception, and 5-language `/privacidad` + `/estado-fuentes` transparency views.
 
@@ -111,7 +117,7 @@ Served via HTTP Range requests with sub-15ms tile latency and zero external mini
 * **Thematic Lenses Selector:** 6 specialized cartographic views centered atop the map (`Vida Urbana`, `Silencio`, `Riesgos Naturales`, `Planeamiento`, `Salud`, `Luz 3D`) with adaptive auto-activation based on property typology (e.g. rustic parcels automatically activate flood risk cartography).
 * **3-Second Executive Summary:** Instant executive dossier signal with overall score, critical alert banners (surface discrepancy >15%, active flood zones, expired energy certificates under RD 390/2021), and 3 instant verdict pills before progressive disclosure of in-depth technical analysis.
 * **Unified Sovereign Search:** Single unified search input with auto-detection of cadastral references and addresses, eliminating manual mode toggling.
-* **Store-Ready Extension Bundle:** Zero-dependency packaging pipeline (`pnpm package:extension`) generating audited, verified `openbarrio-extension-v1.7.0.zip` ready for Chrome Web Store.
+* **Store-Ready Extension Bundle:** Zero-dependency packaging pipeline (`pnpm package:extension`) generating audited, verified `openbarrio-extension-v2.0.0.zip` ready for Chrome Web Store.
 * **Dedicated Data Transparency Portal:** Independent `/fuentes-oficiales` route detailing compliance with Directive INSPIRE 2007/2/EC and Law 19/2013.
 
 ### 6. Urban 3D Extrusion & Solar Simulation

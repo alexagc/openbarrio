@@ -227,50 +227,36 @@ describe('Phase 23: Building Inspection (ITE/IEE), Seismic Hazard & Pedestrian I
 
   describe('4. Scoring Engine Integration (Building Health & Environmental Impacts)', () => {
     it('applies 20-point penalty and critical alert for UNFAVORABLE ITE/IEE', () => {
-      const baseline = calculateBarrioScore(baseProperty, baseNeighborhood);
+      const baseline = calculateBarrioScore({ property: baseProperty, neighborhood: baseNeighborhood });
       const unfavorableIte = evaluateBuildingInspectionAlert(baseProperty, {
         status: 'UNFAVORABLE',
         defectsSummary: ['Daños estructurales en forjados'],
       });
 
-      const scored = calculateBarrioScore(
-        baseProperty,
-        baseNeighborhood,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        unfavorableIte
-      );
+      const scored = calculateBarrioScore({
+        property: baseProperty,
+        neighborhood: baseNeighborhood,
+        buildingInspection: unfavorableIte,
+      });
 
-      expect(scored.buildingHealthScore).toBe(baseline.buildingHealthScore - 20);
+      expect(scored.subscores.building).toBe(baseline.subscores.building - 20);
       expect(scored.keyRisks.some((r) => r.includes('CRITICAL: Unfavorable Technical Building Inspection'))).toBe(true);
     });
 
     it('awards +5 bonus and highlight for FAVORABLE ITE/IEE', () => {
-      const baseline = calculateBarrioScore(baseProperty, baseNeighborhood);
+      const baseline = calculateBarrioScore({ property: baseProperty, neighborhood: baseNeighborhood });
       const favorableIte = evaluateBuildingInspectionAlert(baseProperty, {
         status: 'FAVORABLE',
         inspectionYear: 2023,
       });
 
-      const scored = calculateBarrioScore(
-        baseProperty,
-        baseNeighborhood,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        favorableIte
-      );
+      const scored = calculateBarrioScore({
+        property: baseProperty,
+        neighborhood: baseNeighborhood,
+        buildingInspection: favorableIte,
+      });
 
-      expect(scored.buildingHealthScore).toBe(baseline.buildingHealthScore + 5);
+      expect(scored.subscores.building).toBe(baseline.subscores.building + 5);
       expect(scored.keyHighlights.some((h) => h.includes('Favorable Technical Building Inspection'))).toBe(true);
     });
 
@@ -278,44 +264,29 @@ describe('Phase 23: Building Inspection (ITE/IEE), Seismic Hazard & Pedestrian I
       const preventiveIte = evaluateBuildingInspectionAlert(baseProperty); // Age > 50 -> PREVENTIVE_REQUIRED
       expect(preventiveIte.isPreventiveAlert).toBe(true);
 
-      const scored = calculateBarrioScore(
-        baseProperty,
-        baseNeighborhood,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        preventiveIte
-      );
+      const scored = calculateBarrioScore({
+        property: baseProperty,
+        neighborhood: baseNeighborhood,
+        buildingInspection: preventiveIte,
+      });
 
       expect(scored.keyRisks.some((r) => r.includes('Preventive IEE/ITE alert'))).toBe(true);
       expect(scored.keyRisks.some((r) => r.includes('Real Decreto Legislativo 7/2015'))).toBe(true);
     });
 
     it('penalizes building health score for pre-1994 buildings in seismic zones (ab >= 0.08g)', () => {
-      const baseline = calculateBarrioScore(baseProperty, baseNeighborhood);
+      const baseline = calculateBarrioScore({ property: baseProperty, neighborhood: baseNeighborhood });
       // Property built in 1960 in Granada (ab=0.23g)
       const seismicHazard = evaluateSeismicVulnerability('18087', 1960);
       expect(seismicHazard.isVulnerableToSeismic).toBe(true);
 
-      const scored = calculateBarrioScore(
-        baseProperty,
-        baseNeighborhood,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        seismicHazard
-      );
+      const scored = calculateBarrioScore({
+        property: baseProperty,
+        neighborhood: baseNeighborhood,
+        seismicHazard,
+      });
 
-      expect(scored.buildingHealthScore).toBe(baseline.buildingHealthScore - 8);
+      expect(scored.subscores.building).toBe(baseline.subscores.building - 8);
       expect(scored.keyRisks.some((r) => r.includes('Seismic vulnerability alert'))).toBe(true);
     });
 
@@ -332,23 +303,20 @@ describe('Phase 23: Building Inspection (ITE/IEE), Seismic Hazard & Pedestrian I
           isInPreferentialFlowZone: false,
         },
       };
-      const baseline = calculateBarrioScore(baseProperty, baseNeighborhood, baseEnvironment);
+      const baseline = calculateBarrioScore({
+        property: baseProperty,
+        neighborhood: baseNeighborhood,
+        environment: baseEnvironment,
+      });
       const granadaSeismic = evaluateSeismicVulnerability('18087', 2010); // ab=0.23g >= 0.12g
       expect(granadaSeismic.basicAccelerationG).toBeGreaterThanOrEqual(0.12);
 
-      const scored = calculateBarrioScore(
-        baseProperty,
-        baseNeighborhood,
-        baseEnvironment,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        granadaSeismic
-      );
+      const scored = calculateBarrioScore({
+        property: baseProperty,
+        neighborhood: baseNeighborhood,
+        environment: baseEnvironment,
+        seismicHazard: granadaSeismic,
+      });
 
       expect(scored.subscores.environmental).toBe(baseline.subscores.environmental - 8);
       expect(scored.keyRisks.some((r) => r.includes('Elevated seismic hazard zone'))).toBe(true);

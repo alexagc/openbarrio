@@ -106,10 +106,6 @@ describe('AuditDossier Component (Stitch Civic Precision)', () => {
         socioeconomic: 82,
         urbanPlanning: 92,
       },
-      socioeconomicScore: 82,
-      buildingHealthScore: 80,
-      acousticComfortScore: 75,
-      climateSafetyScore: 100,
       keyHighlights: ['ITE Favorable (2021)', 'Sin Cargas Registrales Ocultas'],
       keyRisks: ['Aislamiento acústico exigido 38 dBA'],
     },
@@ -139,8 +135,8 @@ describe('AuditDossier Component (Stitch Civic Precision)', () => {
     expect(screen.getByText(/Índice Integral OpenBarrio/i)).toBeTruthy();
     expect(screen.getAllByText(/82\/100/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText(/80\/100/i).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText(/75\/100/i).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText(/100\/100/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/85\/100/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/98\/100/i).length).toBeGreaterThanOrEqual(1);
   });
 
   it('renders Ficha Catastral, INE Demografía, MITECO and MIVAU sections', () => {

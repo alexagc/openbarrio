@@ -18,6 +18,8 @@ export type ViewMode =
   | 'tool-itp'
   | 'tool-nota-simple'
   | 'open-data'
+  | 'observatory'
+  | 'verified-card'
   | 'municipality'
   | 'municipios-directory';
 
@@ -26,6 +28,7 @@ export interface UrlParamsState {
   activeTab: 'dossier' | 'map';
   dossierTab: DossierTab;
   refcat?: string;
+  verifiedCardRefcat?: string;
   coords?: { lat: number; lon: number };
   vs?: string;
   compare?: string[];
@@ -83,10 +86,16 @@ export function parseUrlState(): UrlParamsState {
     }
   }
 
-  let effectiveRefcat = refcatParam ? refcatParam.toUpperCase().trim() : (localized.refcat || pathRefcat);
-  if (!effectiveRefcat && compareRefs && compareRefs.length > 0) {
+  const isVerifiedCardRoute = localized.viewMode === 'verified-card';
+  let effectiveRefcat = isVerifiedCardRoute
+    ? undefined
+    : refcatParam
+    ? refcatParam.toUpperCase().trim()
+    : (localized.refcat || pathRefcat);
+  if (!isVerifiedCardRoute && !effectiveRefcat && compareRefs && compareRefs.length > 0) {
     effectiveRefcat = compareRefs[0];
   }
+  const verifiedCardRefcat = isVerifiedCardRoute ? localized.refcat : undefined;
 
   const effectiveVs = vsParam
     ? vsParam.toUpperCase().trim()
@@ -118,6 +127,7 @@ export function parseUrlState(): UrlParamsState {
     activeTab,
     dossierTab,
     refcat: effectiveRefcat,
+    verifiedCardRefcat,
     coords,
     vs: effectiveVs,
     compare: compareRefs,
@@ -171,11 +181,14 @@ export function useUrlSync(
         newState.viewMode === 'tool-itp' ||
         newState.viewMode === 'tool-nota-simple' ||
         newState.viewMode === 'open-data' ||
+        newState.viewMode === 'observatory' ||
+        newState.viewMode === 'verified-card' ||
         newState.viewMode === 'municipios-directory' ||
         newState.viewMode === 'municipality'
       ) {
         const target = getLocalizedPath(newState.viewMode, currentLang, {
           slug: newState.municipalitySlug,
+          refcat: newState.verifiedCardRefcat,
           isEmbed: newState.isEmbed,
         });
         const currentPathAndSearch = window.location.pathname + window.location.search;

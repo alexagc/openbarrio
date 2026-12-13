@@ -28,7 +28,7 @@ export function buildOpenApiSpec(): Record<string, any> {
       title: 'OpenBarrio Public Due Diligence API',
       description:
         'Open-source civic-tech and real estate due diligence platform aggregating official Spanish public open data (Catastro, INE, MITECO, MIVAU) with sub-5ms Cloudflare Edge execution',
-      version: '1.7.0',
+      version: '2.0.0',
       contact: {
         name: 'OpenBarrio Project',
         url: 'https://github.com/alexagc/openbarrio',
@@ -50,6 +50,14 @@ export function buildOpenApiSpec(): Record<string, any> {
       {
         name: 'Telemetry',
         description: 'Privacy-first aggregate event ingestion without cookies or PII',
+      },
+      {
+        name: 'Observatory',
+        description: 'Municipal housing observatory with k-anonymized official aggregates and open exports',
+      },
+      {
+        name: 'Verified Cards',
+        description: 'Objective non-purchasable agency verification cards and zero-tracking Shadow DOM widget',
       },
     ],
     servers: [
@@ -302,6 +310,57 @@ export function buildOpenApiSpec(): Record<string, any> {
             '413': { description: 'RFC 7807 Telemetry payload exceeds 1024 bytes' },
             '415': { description: 'RFC 7807 Expected application/json' },
             '429': { description: 'RFC 7807 Telemetry rate limit exceeded' },
+          },
+        },
+      },
+      '/api/v1/observatory/municipalities': {
+        get: {
+          tags: ['Observatory'],
+          summary: 'List k-anonymized municipal housing observatory aggregates',
+          responses: {
+            '200': { description: 'Paginated municipal observatory records with coverage and source dates' },
+            '400': { description: 'RFC 7807 Invalid query parameters' },
+          },
+        },
+      },
+      '/api/v1/observatory/municipalities/{code}': {
+        get: {
+          tags: ['Observatory'],
+          summary: 'Fetch municipal observatory record by 5-digit INE code',
+          responses: {
+            '200': { description: 'Municipal observatory record' },
+            '400': { description: 'RFC 7807 Invalid INE code' },
+            '404': { description: 'RFC 7807 Municipality not found' },
+          },
+        },
+      },
+      '/api/v1/observatory/export': {
+        get: {
+          tags: ['Observatory'],
+          summary: 'Export municipal observatory aggregates in CSV, JSON, or GeoJSON',
+          responses: {
+            '200': { description: 'Open-data export stream' },
+            '400': { description: 'RFC 7807 Unsupported export format' },
+          },
+        },
+      },
+      '/api/v1/verified-cards/{refcat}': {
+        get: {
+          tags: ['Verified Cards'],
+          summary: 'Evaluate 5 objective public agency verification criteria for a cadastral property',
+          responses: {
+            '200': { description: 'Verified agency card payload without altering BarrioScore' },
+            '400': { description: 'RFC 7807 Invalid cadastral reference or parameters' },
+            '404': { description: 'RFC 7807 Cadastral property not found' },
+          },
+        },
+      },
+      '/api/v1/widget/verified-card.js': {
+        get: {
+          tags: ['Verified Cards'],
+          summary: 'Zero-tracking closed Shadow DOM Web Component bundle',
+          responses: {
+            '200': { description: 'JavaScript custom element bundle (<openbarrio-verified-card>)' },
           },
         },
       },

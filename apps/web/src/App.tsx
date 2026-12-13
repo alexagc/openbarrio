@@ -12,6 +12,8 @@ import { RentLegalCalculatorToolView } from './views/tools/RentLegalCalculatorTo
 import { ItpIbiSimulatorToolView } from './views/tools/ItpIbiSimulatorToolView';
 import { NotaSimpleAnalyzerView } from './views/NotaSimpleAnalyzerView';
 import { OpenDataExplorerView } from './views/OpenDataExplorerView';
+import { ObservatoryView } from './views/ObservatoryView';
+import { VerifiedAgencyCardView } from './views/VerifiedAgencyCardView';
 import { MunicipalityView } from './views/municipality/MunicipalityView';
 import { MunicipalitiesDirectoryView } from './views/municipality/MunicipalitiesDirectoryView';
 import { UnitPickerModal } from './components/UnitPickerModal';
@@ -26,6 +28,7 @@ import {
   useWorkspaceStore,
   useViewMode,
   useMunicipalitySlug,
+  useVerifiedCardRefcat,
   useIsEmbed,
   useReport,
   useSelectedCoords,
@@ -40,6 +43,7 @@ import { apiClient } from './services/api.client';
 export function AppContent() {
   const viewMode = useViewMode();
   const municipalitySlug = useMunicipalitySlug();
+  const verifiedCardRefcat = useVerifiedCardRefcat();
   const isEmbed = useIsEmbed();
   const report = useReport();
   const selectedCoords = useSelectedCoords();
@@ -97,6 +101,10 @@ export function AppContent() {
         <NotaSimpleAnalyzerView />
       ) : viewMode === 'open-data' ? (
         <OpenDataExplorerView />
+      ) : viewMode === 'observatory' ? (
+        <ObservatoryView />
+      ) : viewMode === 'verified-card' ? (
+        <VerifiedAgencyCardView refcat={verifiedCardRefcat || '9872023VH5797S0001WX'} />
       ) : viewMode === 'municipality' ? (
         <MunicipalityView slug={municipalitySlug || 'madrid'} />
       ) : viewMode === 'municipios-directory' ? (

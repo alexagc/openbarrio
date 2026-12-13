@@ -15,6 +15,9 @@ import {
   MunicipalityDetailDTO,
   SourcesStatusResponse,
   ListingResolveResponse,
+  MunicipalObservatoryListResponse,
+  ObservatoryExportFormat,
+  VerifiedAgencyCard,
 } from '@openbarrio/core';
 
 export class ApiError extends Error {
@@ -237,7 +240,14 @@ export function auditDataToReport(audit: RawAuditDataInput): ExtendedAuditReport
     isStressedHousingZone: isStressed,
   };
 
-  const score = calculateBarrioScore(property, neighborhood, environment, rentalBenchmark, connectivity, urbanPlanning);
+  const score = calculateBarrioScore({
+    property,
+    neighborhood,
+    environment,
+    rentalBenchmark,
+    connectivity,
+    urbanPlanning,
+  });
   if (audit.score !== undefined) {
     score.overallScore = audit.score;
   }
@@ -702,6 +712,73 @@ export class OpenBarrioApiClient {
       return this.handleHttpError(res);
     }
     return (await res.json()) as ListingResolveResponse;
+  }
+
+  /**
+   * Lists k-anonymized municipal housing observatory aggregates.
+   */
+  async getObservatoryMunicipalities(params?: {
+    q?: string;
+    province?: string;
+    stressedOnly?: boolean;
+    page?: number;
+    limit?: number;
+  }): Promise<MunicipalObservatoryListResponse> {
+    const qs = new URLSearchParams();
+    if (params?.q) qs.set('q', params.q);
+    if (params?.province) qs.set('province', params.province);
+    if (params?.stressedOnly) qs.set('stressedOnly', 'true');
+    if (params?.page) qs.set('page', String(params.page));
+    if (params?.limit) qs.set('limit', String(params.limit));
+    const url = `${this.baseUrl}/api/v1/observatory/municipalities${qs.toString() ? `?${qs.toString()}` : ''}`;
+
+    const res = await fetch(url);
+    if (!res.ok) {
+      return this.handleHttpError(res);
+    }
+    return (await res.json()) as MunicipalObservatoryListResponse;
+  }
+
+  /**
+   * Builds open-format download URL for municipal observatory aggregates.
+   */
+  getObservatoryExportUrl(
+    format: ObservatoryExportFormat,
+    params?: { q?: string; province?: string; stressedOnly?: boolean }
+  ): string {
+    const qs = new URLSearchParams({ format });
+    if (params?.q) qs.set('q', params.q);
+    if (params?.province) qs.set('province', params.province);
+    if (params?.stressedOnly) qs.set('stressedOnly', 'true');
+    return `${this.baseUrl}/api/v1/observatory/export?${qs.toString()}`;
+  }
+
+  /**
+   * Fetches verifiable agency card evaluated against the 5 objective public criteria.
+   */
+  async getVerifiedAgencyCard(
+    refcat: string,
+    params?: {
+      declaredSurfaceM2?: number;
+      declaredUse?: string;
+      isRental?: boolean;
+      disclosedSerpaviRange?: boolean;
+    }
+  ): Promise<VerifiedAgencyCard> {
+    const clean = refcat.replace(/[\s\-_.]/g, '').toUpperCase();
+    const qs = new URLSearchParams();
+    if (params?.declaredSurfaceM2) qs.set('declaredSurfaceM2', String(params.declaredSurfaceM2));
+    if (params?.declaredUse) qs.set('declaredUse', params.declaredUse);
+    if (params?.isRental !== undefined) qs.set('isRental', String(params.isRental));
+    if (params?.disclosedSerpaviRange !== undefined) {
+      qs.set('disclosedSerpaviRange', String(params.disclosedSerpaviRange));
+    }
+    const url = `${this.baseUrl}/api/v1/verified-cards/${encodeURIComponent(clean)}${qs.toString() ? `?${qs.toString()}` : ''}`;
+    const res = await fetch(url);
+    if (!res.ok) {
+      return this.handleHttpError(res);
+    }
+    return (await res.json()) as VerifiedAgencyCard;
   }
 
   private async handleHttpError(response: Response): Promise<never> {

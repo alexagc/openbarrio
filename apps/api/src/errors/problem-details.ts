@@ -181,6 +181,18 @@ export class TelemetryPayloadTooLargeError extends ProblemDetailsException {
   }
 }
 
+export class MunicipalityNotFoundError extends ProblemDetailsException {
+  constructor(slugOrCode: string, instance?: string) {
+    super({
+      status: 404,
+      type: 'https://openbarrio.org/errors/municipality-not-found',
+      title: 'Municipality Not Found',
+      detail: `No municipality matches identifier '${slugOrCode}'`,
+      instance,
+    });
+  }
+}
+
 /**
  * Hono error handler transforming exceptions and validation failures into RFC 7807 payloads.
  */

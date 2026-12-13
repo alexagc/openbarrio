@@ -288,20 +288,20 @@ export function CadastralBottomSheet({
       : `SNCZI: ${t('uncertainty.notAvailableShort')}`;
 
   // 5 Pillars Data (only show evaluated metrics)
-  const waterScore = environment?.floodRisk ? (score?.climateSafetyScore ?? score?.subscores?.environmental ?? 0) : 0;
+  const waterScore = environment?.floodRisk ? (score?.subscores?.environmental ?? 0) : 0;
   const waterLabel = !environment?.floodRisk
     ? t('uncertainty.notAvailableShort')
     : waterScore >= 80
     ? 'Riesgo Nulo'
     : 'Riesgo Moderado';
 
-  const ineScore = neighborhood ? (score?.socioeconomicScore ?? score?.subscores?.socioeconomic ?? 0) : 0;
+  const ineScore = neighborhood ? (score?.subscores?.socioeconomic ?? 0) : 0;
   const decil = percentile != null ? Math.min(10, Math.max(1, Math.ceil(percentile / 10))) : 0;
 
-  const iteScore = score?.buildingHealthScore ?? score?.subscores?.building ?? 0;
+  const iteScore = score?.subscores?.building ?? 0;
   const iteLabel = iteScore >= 80 ? 'Favorable' : 'Subsanada';
 
-  const acousticScore = noiseDba != null ? (score?.acousticComfortScore ?? 0) : 0;
+  const acousticScore = noiseDba != null ? (score?.subscores?.environmental ?? 0) : 0;
   const acousticLabel = noiseDba == null
     ? t('uncertainty.notAvailableShort')
     : noiseDba > 65

@@ -19,7 +19,7 @@ db.exec('PRAGMA journal_mode = WAL;');
 db.exec('PRAGMA synchronous = NORMAL;');
 
 // 1. Always apply all migrations idempotently
-console.log('📦 Applying D1 schemas (0001 - 0013)...');
+console.log('📦 Applying D1 schemas (0001 - 0014)...');
 const migrationFiles = [
   'apps/api/migrations/0001_initial_schema.sql',
   'apps/api/migrations/0002_civic_facilities.sql',
@@ -34,6 +34,7 @@ const migrationFiles = [
   'apps/api/migrations/0011_transit_stops.sql',
   'apps/api/migrations/0012_broadband_coverage.sql',
   'apps/api/migrations/0013_v170_deep_territory.sql',
+  'apps/api/migrations/0014_v200_open_platform.sql',
 ];
 
 for (const mig of migrationFiles) {
@@ -699,6 +700,75 @@ if (aqAfter === 0) {
   covMetaStmt.run('security', 431, 8132, 23055, 36994, 0.0, 505990.0, 5.3, '2026-11-30');
   covMetaStmt.run('airQuality', 3241, 8132, 24000, 36994, 0.0, 505990.0, 41.2, '2026-11-30');
   db.exec('COMMIT;');
+}
+
+// 9e. Ensure v2.0.0 Municipal Observatory Pilot Aggregates (all 8,132 Spanish municipalities from official SQLite tables)
+const obsCount = Number(db.prepare('SELECT count(*) as total FROM municipal_observatory_aggregates').get()?.total || 0);
+if (obsCount < 8000) {
+  db.exec(`
+    DELETE FROM municipal_observatory_aggregates;
+    INSERT OR REPLACE INTO municipal_observatory_aggregates (
+      municipality_code,
+      municipality_name,
+      province_code,
+      province_name,
+      autonomous_community,
+      ite_total_records,
+      ite_overdue_or_unfavorable_count,
+      ite_preventive_age_alert_count,
+      ite_coverage_pct,
+      ite_source_name,
+      ite_source_date,
+      substandard_total_records,
+      substandard_signal_count,
+      substandard_coverage_pct,
+      substandard_source_name,
+      substandard_source_date,
+      is_stressed_market,
+      serpavi_median_eur_m2,
+      serpavi_source_date,
+      stressed_zone_coverage_pct
+    )
+    SELECT
+      g.municipality_code,
+      g.municipality_name,
+      g.province_code,
+      g.province_name,
+      g.province_name AS autonomous_community,
+      COALESCE(ite.total_ite, 0) AS ite_total_records,
+      COALESCE(ite.bad_ite, 0) AS ite_overdue_or_unfavorable_count,
+      COALESCE(ite.preventive_ite, 0) AS ite_preventive_age_alert_count,
+      CASE WHEN COALESCE(ite.total_ite, 0) > 0 THEN 100 ELSE 0 END AS ite_coverage_pct,
+      CASE WHEN COALESCE(ite.total_ite, 0) > 0 THEN 'Municipal ITE/IEE Open Registry' ELSE 'Pending municipal ITE/IEE open registry' END AS ite_source_name,
+      '2026-10-01' AS ite_source_date,
+      0 AS substandard_total_records,
+      0 AS substandard_signal_count,
+      0 AS substandard_coverage_pct,
+      'Pending official municipal census' AS substandard_source_name,
+      '2026-12-13' AS substandard_source_date,
+      COALESCE(s.stressed, 0) AS is_stressed_market,
+      s.med AS serpavi_median_eur_m2,
+      CASE WHEN s.med IS NOT NULL THEN '2026-10-01' ELSE 'Pending MIVAU SERPAVI' END AS serpavi_source_date,
+      CASE WHEN s.med IS NOT NULL THEN 100 ELSE 0 END AS stressed_zone_coverage_pct
+    FROM ign_seismic_hazard g
+    LEFT JOIN (
+      SELECT
+        municipality_code,
+        MAX(is_stressed_market) AS stressed,
+        ROUND(AVG(median_eur_m2), 2) AS med
+      FROM mivau_serpavi_benchmarks
+      GROUP BY municipality_code
+    ) s ON s.municipality_code = g.municipality_code
+    LEFT JOIN (
+      SELECT
+        municipality,
+        COUNT(*) AS total_ite,
+        SUM(CASE WHEN status IN ('UNFAVORABLE', 'PENDING') OR next_inspection_due_year < 2026 THEN 1 ELSE 0 END) AS bad_ite,
+        SUM(CASE WHEN status IN ('UNFAVORABLE', 'PENDING') OR has_defects = 1 OR next_inspection_due_year <= 2031 THEN 1 ELSE 0 END) AS preventive_ite
+      FROM municipal_ite_records
+      GROUP BY municipality
+    ) ite ON lower(ite.municipality) = lower(g.municipality_name);
+  `);
 }
 
 // 9d. Vector PMTiles Parity (census_tracts, floods, noise)

@@ -136,15 +136,14 @@ describe('BarrioScore Missing-Data Policy Properties', () => {
 
         // Directly affected dimension never improves (and becomes 0 when pillar/sublayer is absent)
         if (layerKey === 'catastro' || layerKey === 'cee' || layerKey === 'ite') {
-          expect(degraded.buildingHealthScore).toBeLessThanOrEqual(baseline.buildingHealthScore);
+          expect(degraded.subscores.building).toBeLessThanOrEqual(baseline.subscores.building);
           expect(degraded.overallScore).toBeLessThanOrEqual(baseline.overallScore);
         } else if (layerKey === 'ine') {
-          expect(degraded.socioeconomicScore).toBe(0);
+          expect(degraded.subscores.socioeconomic).toBe(0);
           expect(degraded.weightsUsed?.socioeconomic).toBe(0);
-        } else if (layerKey === 'sica') {
-          expect(degraded.acousticComfortScore).toBe(0);
-        } else if (layerKey === 'snczi') {
-          expect(degraded.climateSafetyScore).toBe(0);
+        } else if (layerKey === 'sica' || layerKey === 'snczi') {
+          expect(degraded.pillarTrafficLights?.environmental).toBe('UNCERTAIN');
+          expect(degraded.coverage?.missingCriticalLayers).toContain(layerKey);
         } else if (layerKey === 'connectivity') {
           expect(degraded.subscores.connectivity).toBe(0);
           expect(degraded.weightsUsed?.connectivity).toBe(0);

@@ -16,6 +16,7 @@ import {
   ITransitProvider,
   IBroadbandProvider,
   ISecurityProvider,
+  IObservatoryProvider,
 } from './types.js';
 import { D1Database, CloudflareEnv } from '../types/env.js';
 import { CircuitBreakerRegistry, SourceSnapshotStore, defaultBreakerRegistry } from '../resilience/index.js';
@@ -67,6 +68,8 @@ import {
   D1SecurityProvider,
   MockSecurityProvider,
 } from './security.provider.js';
+import { D1ObservatoryProvider } from './observatory.provider.js';
+import { MockObservatoryProvider } from './observatory.mock.js';
 
 export * from './types.js';
 export * from './catastro.provider.js';
@@ -101,6 +104,8 @@ export * from './municipality.mock.js';
 export * from './transit.provider.js';
 export * from './broadband.provider.js';
 export * from './security.provider.js';
+export * from './observatory.provider.js';
+export * from './observatory.mock.js';
 
 export interface ProviderContainer {
   catastro: ICatastroProvider;
@@ -120,6 +125,7 @@ export interface ProviderContainer {
   transit: ITransitProvider;
   broadband: IBroadbandProvider;
   security: ISecurityProvider;
+  observatory?: IObservatoryProvider;
   snapshotStore?: SourceSnapshotStore;
   telemetryStore?: TelemetryStore;
   breaker?: CircuitBreakerRegistry;
@@ -143,6 +149,7 @@ export function createMockProviders(overrides?: Partial<ProviderContainer>): Pro
   const transit = new MockTransitProvider();
   const broadband = new MockBroadbandProvider();
   const security = new MockSecurityProvider();
+  const observatory = new MockObservatoryProvider();
 
   const effectiveSica = overrides?.sica || sica;
   const effectiveSnczi = overrides?.snczi || snczi;
@@ -174,6 +181,7 @@ export function createMockProviders(overrides?: Partial<ProviderContainer>): Pro
     transit: overrides?.transit || transit,
     broadband: overrides?.broadband || broadband,
     security: overrides?.security || security,
+    observatory: overrides?.observatory || observatory,
     snapshotStore: overrides?.snapshotStore,
     telemetryStore: overrides?.telemetryStore || new TelemetryStore({ db: overrides?.db }),
     breaker: overrides?.breaker || defaultBreakerRegistry,
@@ -229,6 +237,7 @@ export function createProviders(
   const defaultTransit = new D1TransitProvider({ db });
   const defaultBroadband = new D1BroadbandProvider({ db });
   const defaultSecurity = new D1SecurityProvider({ db });
+  const defaultObservatory = new D1ObservatoryProvider({ db });
 
   const effectiveSica = overrides?.sica || defaultSICA;
   const effectiveSnczi = overrides?.snczi || defaultSNCZI;
@@ -260,6 +269,7 @@ export function createProviders(
     transit: overrides?.transit || defaultTransit,
     broadband: overrides?.broadband || defaultBroadband,
     security: overrides?.security || defaultSecurity,
+    observatory: overrides?.observatory || defaultObservatory,
     snapshotStore: overrides?.snapshotStore || snapshotStore,
     telemetryStore,
     breaker,

@@ -5,6 +5,30 @@ All notable changes to the **OpenBarrio** platform are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-13 ("Plataforma abierta")
+
+### Breaking Changes
+- **Removed Legacy `AuditScoreBreakdown` Aliases (`@openbarrio/core`):** Removed `socioeconomicScore`, `buildingHealthScore`, `acousticComfortScore`, and `climateSafetyScore` from `AuditScoreBreakdownSchema` and `calculateBarrioScore()`. Clients must read `score.subscores.{socioeconomic,building,environmental,connectivity,urbanPlanning}` (see [docs/migration/v2.md](docs/migration/v2.md)).
+- **Removed Positional `calculateBarrioScore()` Overload (`@openbarrio/core`):** Dropped the deprecated positional signature; callers must pass the typed `BarrioScoreInput` object.
+- **RFC 7807 on `/api/v1/municipalities/*` (`apps/api`):** Standardized `400` and `404` responses to `application/problem+json` (`InvalidParametersError`, `MunicipalityNotFoundError`) and retired synthetic unknown-municipality fallback fabrication in `MockMunicipalityProvider`.
+
+### Added
+- **Municipal Observatory Pilot (`@openbarrio/core`, `apps/api`, `apps/web`, `scripts`):**
+  - Added D1 migration `apps/api/migrations/0014_v200_open_platform.sql` (`municipal_observatory_aggregates`) and local seed support in `scripts/init-local-db.mjs` across all 8,132 Spanish municipalities plus live Euskoregite (`229,597` buildings) and Comunitat Valenciana IEEV.CV (`49,314` reports) connectors.
+  - Implemented `D1ObservatoryProvider` / `MockObservatoryProvider` and `GET /api/v1/observatory/municipalities`, `GET /api/v1/observatory/municipalities/:code`, and `GET /api/v1/observatory/export?format=csv|json|geojson` aggregating strictly from official D1 datasets (never `cadastral_cache`), enforcing k-anonymity (`n >= 5`, `suppressed_for_privacy`), honest `out_of_coverage`, and CSV formula-injection escaping.
+  - Built 5-language `/observatorio` view (`ObservatoryView.tsx`) across `es`, `en`, `ca`, `gl`, `eu`.
+- **Verified Agency Cards & Zero-Tracking Shadow DOM Widget (`@openbarrio/core`, `apps/api`, `apps/web`, `docs`):**
+  - Implemented deterministic 5-criterion evaluator `evaluateAgencyVerificationSeal()` (`packages/core/src/types/verified-card.ts`) and documented public non-purchasable criteria in `docs/verified-agency-seal.md`.
+  - Added `GET /api/v1/verified-cards/:refcat` (neutrality-preserving over `AuditService`, never altering `BarrioScore`) and `GET /api/v1/widget/verified-card.js` serving `<openbarrio-verified-card>` inside a closed Shadow DOM with `textContent`-only DOM rendering, `Referrer-Policy: no-referrer`, `credentials: 'omit'`, zero cookies, zero `localStorage`, and public read-only `GET` CORS strictly scoped to widget endpoints.
+  - Added 5-language `/ficha/:refcat` view (`VerifiedAgencyCardView.tsx`) with embed snippet generator.
+- **Migration Guide (`docs/migration/v2.md`):** Documented breaking changes, before/after examples, and D1 migration `0014`.
+
+### Changed
+- **Monorepo Release Elevation (`v2.0.0`):** Elevated all workspace manifests, OpenAPI specification (`version: '2.0.0'`), PWA Service Worker `APP_VERSION` (`ob-shell-v2.0.0`), i18n version labels, ETL `User-Agent` headers (`OpenBarrio-ETL/2.0.0`), Chrome Extension MV3 `manifest.json`, `BUNDLED_PORTAL_SELECTORS`, and store bundle `apps/extension/openbarrio-extension-v2.0.0.zip` (`81.22 KB`) to `2.0.0`.
+
+### Security
+- Enforced k-anonymity (`n >= 5`) and strict `cadastral_cache` exclusion in Municipal Observatory aggregates, and closed Shadow DOM + `Referrer-Policy: no-referrer` + zero tracking on `<openbarrio-verified-card>`.
+
 ## [1.7.0] - 2026-11-30 ("Territorio profundo")
 
 ### Added

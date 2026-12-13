@@ -470,20 +470,18 @@ export function generateDeterministicAudit(
     connectivity.nearbyFacilities || []
   );
 
-  const score = calculateBarrioScore(
+  const score = calculateBarrioScore({
     property,
     neighborhood,
     environment,
     rentalBenchmark,
     connectivity,
     urbanPlanning,
-    undefined,
     energy,
-    undefined,
     buildingInspection,
     seismicHazard,
-    pedestrianIsochrones
-  );
+    pedestrianIsochrones,
+  });
 
   return {
     id: 'demo-audit-' + Math.random().toString(36).substring(2, 9),
@@ -834,7 +832,14 @@ export function auditDataToReport(audit: RawAuditDataInput): ExtendedAuditReport
     isStressedHousingZone: isStressed,
   };
 
-  const score = calculateBarrioScore(property, neighborhood, environment, rentalBenchmark, connectivity, urbanPlanning);
+  const score = calculateBarrioScore({
+    property,
+    neighborhood,
+    environment,
+    rentalBenchmark,
+    connectivity,
+    urbanPlanning,
+  });
   if (audit.score !== undefined) {
     score.overallScore = audit.score;
   }
