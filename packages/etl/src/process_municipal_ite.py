@@ -57,7 +57,7 @@ VALENCIA_WFS_BASE = (
     "https://terramapas.icv.gva.es/0801_GESIEE"
     "?service=WFS&version=2.0.0&request=GetFeature"
     "&typeNames=ms:GESIEE.Informes"
-    "&propertyName=inf_cpro,inf_cmun,anyo_construccion,fecha_caducidad,estado_intu"
+    "&propertyName=inf_refcatastral,inf_cpro,inf_cmun,anyo_construccion,fecha_caducidad,estado_intu"
 )
 VALENCIA_SOURCE_NAME = "Generalitat Valenciana - IEEV.CV (ICV WFS)"
 
@@ -457,12 +457,13 @@ def sync_observatory_ite_sqlite(db_path: str, aggregates: dict[str, dict], sourc
     return updated
 
 
-def fetch_valencia_iee_aggregates(page_size: int = 5000, timeout: int = 45) -> tuple[dict[str, dict], str]:
-    """Downloads official Comunitat Valenciana IEEV.CV WFS records and aggregates by 5-digit INE code."""
+def fetch_valencia_iee_aggregates(page_size: int = 5000, timeout: int = 45) -> tuple[dict[str, dict], list[dict], str]:
+    """Downloads official Comunitat Valenciana IEEV.CV WFS records and aggregates by 5-digit INE code and refcat."""
     ctx = ssl.create_default_context()
     current_year = datetime.date.today().year
     source_date = datetime.date.today().isoformat()
     aggregates: dict[str, dict] = {}
+    records_by_ref: dict[str, dict] = {}
     start_index = 0
     total_fetched = 0
 
@@ -482,6 +483,9 @@ def fetch_valencia_iee_aggregates(page_size: int = 5000, timeout: int = 45) -> t
             break
 
         for feat in members:
+            refcat = normalize_cadastral_reference(
+                feat.findtext("{http://mapserver.gis.umn.edu/mapserver}inf_refcatastral") or ""
+            )
             cpro = (feat.findtext("{http://mapserver.gis.umn.edu/mapserver}inf_cpro") or "").strip()
             cmun = (feat.findtext("{http://mapserver.gis.umn.edu/mapserver}inf_cmun") or "").strip()
             if not cpro or not cmun:
@@ -498,14 +502,15 @@ def fetch_valencia_iee_aggregates(page_size: int = 5000, timeout: int = 45) -> t
             )
             bucket["total_records"] += 1
 
-            estado_intu = (feat.findtext("{http://mapserver.gis.umn.edu/mapserver}estado_intu") or "").strip().lower()
+            estado_intu_raw = (feat.findtext("{http://mapserver.gis.umn.edu/mapserver}estado_intu") or "").strip()
+            estado_intu = estado_intu_raw.lower()
             fecha_cad = (feat.findtext("{http://mapserver.gis.umn.edu/mapserver}fecha_caducidad") or "").strip()
             anyo_raw = (feat.findtext("{http://mapserver.gis.umn.edu/mapserver}anyo_construccion") or "").strip()
 
             is_overdue = "sin ejecutar" in estado_intu
-            if not is_overdue and len(fecha_cad) >= 4 and fecha_cad[:4].isdigit():
-                if int(fecha_cad[:4]) < current_year:
-                    is_overdue = True
+            next_due_year = int(fecha_cad[:4]) if len(fecha_cad) >= 4 and fecha_cad[:4].isdigit() else None
+            if not is_overdue and next_due_year is not None and next_due_year < current_year:
+                is_overdue = True
             if is_overdue:
                 bucket["overdue_or_unfavorable_count"] += 1
 
@@ -514,20 +519,36 @@ def fetch_valencia_iee_aggregates(page_size: int = 5000, timeout: int = 45) -> t
                 built_year = int(anyo_raw[:4])
                 if 1500 <= built_year <= current_year - 50:
                     is_preventive = True
-            if not is_preventive and len(fecha_cad) >= 4 and fecha_cad[:4].isdigit():
-                if int(fecha_cad[:4]) <= current_year + 5:
-                    is_preventive = True
+            if not is_preventive and next_due_year is not None and next_due_year <= current_year + 5:
+                is_preventive = True
 
             if is_preventive:
                 bucket["preventive_age_alert_count"] += 1
+
+            if len(refcat) >= 14:
+                status = "UNFAVORABLE" if is_overdue else "FAVORABLE"
+                defects = [f"IEEV.CV: {estado_intu_raw}"] if is_overdue and estado_intu_raw else []
+                records_by_ref[refcat] = {
+                    "cadastral_reference": refcat,
+                    "municipality": f"INE-{ine_code}",
+                    "status": status,
+                    "inspection_year": (next_due_year - 10) if next_due_year else None,
+                    "next_inspection_due_year": next_due_year,
+                    "has_defects": 1 if is_overdue else 0,
+                    "defects_summary": defects,
+                    "municipal_registry": VALENCIA_SOURCE_NAME,
+                }
 
         total_fetched += len(members)
         if len(members) < page_size:
             break
         start_index += len(members)
 
-    print(f"  Loaded {total_fetched} official IEEV.CV building reports across {len(aggregates)} municipalities.")
-    return aggregates, source_date
+    print(
+        f"  Loaded {total_fetched} official IEEV.CV building reports across {len(aggregates)} municipalities "
+        f"({len(records_by_ref)} unique cadastral references)."
+    )
+    return aggregates, list(records_by_ref.values()), source_date
 
 
 def generate_valencia_ite_sql(aggregates: dict[str, dict], source_date: str) -> str:
@@ -649,7 +670,7 @@ def main():
             sync_observatory_ite_sqlite(LOCAL_DB_PATH, aggregates, source_date)
 
     if args.fetch_valencia:
-        val_aggs, val_date = fetch_valencia_iee_aggregates()
+        val_aggs, val_records, val_date = fetch_valencia_iee_aggregates()
         val_sql = generate_valencia_ite_sql(val_aggs, val_date)
         val_dir = os.path.dirname(args.output_valencia_sql)
         if val_dir and not os.path.exists(val_dir):
@@ -657,8 +678,14 @@ def main():
         with open(args.output_valencia_sql, "w", encoding="utf-8") as f:
             f.write(val_sql)
         print(f"Wrote IEEV.CV observatory SQL ({len(val_aggs)} municipalities) to {args.output_valencia_sql}")
+        if val_records:
+            with open(args.output_sql, "a", encoding="utf-8") as f:
+                f.write(generate_sql_statements(val_records))
+            print(f"Appended {len(val_records)} IEEV.CV cadastral records to {args.output_sql}")
         if args.sync_db:
             sync_valencia_ite_sqlite(LOCAL_DB_PATH, val_aggs, val_date)
+            if val_records:
+                sync_sqlite_database(LOCAL_DB_PATH, val_records)
 
 if __name__ == "__main__":
     main()
