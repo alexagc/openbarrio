@@ -223,7 +223,7 @@ def fetch_copernicus_cams_grid(ads_key: str) -> tuple[list[tuple[Any, ...]], str
 
 
 def fetch_json(url: str, timeout: int = 60) -> dict[str, Any]:
-    req = urllib.request.Request(url, headers={"User-Agent": "OpenBarrio-ETL/1.7.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "OpenBarrio-ETL/2.0.0"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
 

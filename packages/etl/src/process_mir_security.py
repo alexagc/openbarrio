@@ -119,7 +119,7 @@ def parse_spanish_number(raw: str) -> float | None:
 
 
 def download_csv(url: str, timeout: int = 45) -> list[list[str]]:
-    req = urllib.request.Request(url, headers={"User-Agent": "OpenBarrio-ETL/1.7.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "OpenBarrio-ETL/2.0.0"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         text = resp.read().decode("utf-8", errors="replace")
     reader = csv.reader(io.StringIO(text), delimiter=";")

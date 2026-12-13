@@ -65,7 +65,7 @@ def normalize_land_class(raw_label: str) -> tuple[str, bool]:
 
 
 def fetch_json(url: str, timeout: int = 60) -> dict[str, Any]:
-    req = urllib.request.Request(url, headers={"User-Agent": "OpenBarrio-ETL/1.7.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "OpenBarrio-ETL/2.0.0"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
@@ -145,7 +145,7 @@ def fetch_udalplan_euskadi_shp(work_dir: Path) -> list[Path]:
     zip_path = work_dir / "udalplan.zip"
     extract_dir = work_dir / "udalplan_shp"
     try:
-        req = urllib.request.Request(UDALPLAN_ZIP_URL, headers={"User-Agent": "OpenBarrio-ETL/1.7.0"})
+        req = urllib.request.Request(UDALPLAN_ZIP_URL, headers={"User-Agent": "OpenBarrio-ETL/2.0.0"})
         with urllib.request.urlopen(req, timeout=180) as resp, zip_path.open("wb") as handle:
             shutil.copyfileobj(resp, handle)
         extract_dir.mkdir(parents=True, exist_ok=True)

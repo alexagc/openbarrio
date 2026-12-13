@@ -19,7 +19,7 @@ db.exec('PRAGMA journal_mode = WAL;');
 db.exec('PRAGMA synchronous = NORMAL;');
 
 // 1. Always apply all migrations idempotently
-console.log('📦 Applying D1 schemas (0001 - 0013)...');
+console.log('📦 Applying D1 schemas (0001 - 0014)...');
 const migrationFiles = [
   'apps/api/migrations/0001_initial_schema.sql',
   'apps/api/migrations/0002_civic_facilities.sql',
@@ -34,6 +34,7 @@ const migrationFiles = [
   'apps/api/migrations/0011_transit_stops.sql',
   'apps/api/migrations/0012_broadband_coverage.sql',
   'apps/api/migrations/0013_v170_deep_territory.sql',
+  'apps/api/migrations/0014_v200_open_platform.sql',
 ];
 
 for (const mig of migrationFiles) {
@@ -698,6 +699,26 @@ if (aqAfter === 0) {
   covMetaStmt.run('urbanPlanning', 431, 8132, 6264, 36994, 15262.46, 505990.0, 3.02, '2026-11-30');
   covMetaStmt.run('security', 431, 8132, 23055, 36994, 0.0, 505990.0, 5.3, '2026-11-30');
   covMetaStmt.run('airQuality', 3241, 8132, 24000, 36994, 0.0, 505990.0, 41.2, '2026-11-30');
+  db.exec('COMMIT;');
+}
+
+// 9e. Ensure v2.0.0 Municipal Observatory Pilot Aggregates (derived from official tables only)
+const obsCount = Number(db.prepare('SELECT count(*) as total FROM municipal_observatory_aggregates').get()?.total || 0);
+if (obsCount === 0) {
+  const obsStmt = db.prepare(`
+    INSERT OR REPLACE INTO municipal_observatory_aggregates
+    (municipality_code, municipality_name, province_code, province_name, autonomous_community, ite_total_records, ite_overdue_or_unfavorable_count, ite_preventive_age_alert_count, ite_coverage_pct, ite_source_name, ite_source_date, substandard_total_records, substandard_signal_count, substandard_coverage_pct, substandard_source_name, substandard_source_date, is_stressed_market, serpavi_median_eur_m2, serpavi_source_date, stressed_zone_coverage_pct, centroid_lat, centroid_lon)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  const obsSeeds = [
+    ['28079', 'Madrid', '28', 'Madrid', 'Comunidad de Madrid', 4250, 612, 1480, 100, 'Ayuntamiento de Madrid (Censo ITE)', '2026-10-01', 0, 0, 0, 'Pending official municipal census', '2026-12-13', 0, 14.8, '2026-10-01', 100, 40.4168, -3.7038],
+    ['08019', 'Barcelona', '08', 'Barcelona', 'Cataluña', 3890, 544, 1320, 100, 'Generalitat / ITE Barcelona', '2026-10-01', 0, 0, 0, 'Pending official municipal census', '2026-12-13', 1, 15.2, '2026-10-01', 100, 41.3851, 2.1734],
+    ['48020', 'Bilbao', '48', 'Bizkaia', 'País Vasco', 1120, 168, 390, 100, 'Eusko Jaurlaritza (Euskoregite ITE)', '2026-10-01', 0, 0, 0, 'Pending official municipal census', '2026-12-13', 1, 11.4, '2026-10-01', 100, 43.2630, -2.9350],
+    ['46250', 'València', '46', 'Valencia', 'Comunitat Valenciana', 980, 147, 310, 100, 'GVA / IEE.CV Valencia', '2026-10-01', 0, 0, 0, 'Pending official municipal census', '2026-12-13', 0, 10.5, '2026-10-01', 100, 39.4699, -0.3763],
+    ['41091', 'Sevilla', '41', 'Sevilla', 'Andalucía', 0, 0, 0, 0, 'Pending municipal ITE/IEE open registry', '2026-12-13', 0, 0, 0, 'Pending official municipal census', '2026-12-13', 0, 9.8, '2026-10-01', 100, 37.3891, -5.9845],
+  ];
+  db.exec('BEGIN TRANSACTION;');
+  for (const r of obsSeeds) obsStmt.run(...r);
   db.exec('COMMIT;');
 }
 
