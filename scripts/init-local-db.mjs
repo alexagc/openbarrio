@@ -702,9 +702,9 @@ if (aqAfter === 0) {
   db.exec('COMMIT;');
 }
 
-// 9e. Ensure v2.0.0 Municipal Observatory Pilot Aggregates (derived directly from real official tables in SQLite)
+// 9e. Ensure v2.0.0 Municipal Observatory Pilot Aggregates (all 8,132 Spanish municipalities from official SQLite tables)
 const obsCount = Number(db.prepare('SELECT count(*) as total FROM municipal_observatory_aggregates').get()?.total || 0);
-if (obsCount <= 5) {
+if (obsCount < 8000) {
   db.exec(`
     DELETE FROM municipal_observatory_aggregates;
     INSERT OR REPLACE INTO municipal_observatory_aggregates (
@@ -730,11 +730,11 @@ if (obsCount <= 5) {
       stressed_zone_coverage_pct
     )
     SELECT
-      s.municipality_code,
-      COALESCE(g.municipality_name, s.municipality_code) AS municipality_name,
-      COALESCE(g.province_code, substr(s.municipality_code, 1, 2)) AS province_code,
-      COALESCE(g.province_name, '') AS province_name,
-      COALESCE(g.province_name, 'España') AS autonomous_community,
+      g.municipality_code,
+      g.municipality_name,
+      g.province_code,
+      g.province_name,
+      g.province_name AS autonomous_community,
       COALESCE(ite.total_ite, 0) AS ite_total_records,
       COALESCE(ite.bad_ite, 0) AS ite_overdue_or_unfavorable_count,
       COALESCE(ite.bad_ite, 0) AS ite_preventive_age_alert_count,
@@ -746,12 +746,19 @@ if (obsCount <= 5) {
       0 AS substandard_coverage_pct,
       'Pending official municipal census' AS substandard_source_name,
       '2026-12-13' AS substandard_source_date,
-      MAX(s.is_stressed_market) AS is_stressed_market,
-      ROUND(AVG(s.median_eur_m2), 2) AS serpavi_median_eur_m2,
-      '2026-10-01' AS serpavi_source_date,
-      100 AS stressed_zone_coverage_pct
-    FROM mivau_serpavi_benchmarks s
-    LEFT JOIN ign_seismic_hazard g ON g.municipality_code = s.municipality_code
+      COALESCE(s.stressed, 0) AS is_stressed_market,
+      s.med AS serpavi_median_eur_m2,
+      CASE WHEN s.med IS NOT NULL THEN '2026-10-01' ELSE 'Pending MIVAU SERPAVI' END AS serpavi_source_date,
+      CASE WHEN s.med IS NOT NULL THEN 100 ELSE 0 END AS stressed_zone_coverage_pct
+    FROM ign_seismic_hazard g
+    LEFT JOIN (
+      SELECT
+        municipality_code,
+        MAX(is_stressed_market) AS stressed,
+        ROUND(AVG(median_eur_m2), 2) AS med
+      FROM mivau_serpavi_benchmarks
+      GROUP BY municipality_code
+    ) s ON s.municipality_code = g.municipality_code
     LEFT JOIN (
       SELECT
         municipality,
@@ -759,8 +766,7 @@ if (obsCount <= 5) {
         SUM(CASE WHEN status IN ('UNFAVORABLE', 'PENDING') THEN 1 ELSE 0 END) AS bad_ite
       FROM municipal_ite_records
       GROUP BY municipality
-    ) ite ON lower(ite.municipality) = lower(COALESCE(g.municipality_name, ''))
-    GROUP BY s.municipality_code;
+    ) ite ON lower(ite.municipality) = lower(g.municipality_name);
   `);
 }
 
