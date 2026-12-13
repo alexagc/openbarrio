@@ -44,8 +44,7 @@ export function edgeCacheMiddleware(options: EdgeCacheOptions = {}): MiddlewareH
       path.startsWith('/docs') ||
       path.startsWith('/api/v1/status') ||
       path.startsWith('/api/v1/extension/') ||
-      path.startsWith('/api/v1/telemetry') ||
-      path.startsWith('/api/v1/copilot')
+      path.startsWith('/api/v1/telemetry')
     ) {
       return next();
     }

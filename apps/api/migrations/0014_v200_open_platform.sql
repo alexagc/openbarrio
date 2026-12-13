@@ -28,27 +28,3 @@ CREATE TABLE IF NOT EXISTS municipal_observatory_aggregates (
 
 CREATE INDEX IF NOT EXISTS idx_obs_prov ON municipal_observatory_aggregates(province_code);
 CREATE INDEX IF NOT EXISTS idx_obs_stressed ON municipal_observatory_aggregates(is_stressed_market);
-
--- 2. Runtime Feature Flags (instant operational kill switches without redeploy)
-CREATE TABLE IF NOT EXISTS runtime_feature_flags (
-  flag_key TEXT PRIMARY KEY,
-  enabled INTEGER NOT NULL DEFAULT 0,
-  updated_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP)
-);
-
-INSERT OR IGNORE INTO runtime_feature_flags (flag_key, enabled)
-VALUES ('copilot_enabled', 0);
-
--- 3. Verified Copilot Explanation Cache (keyed by refcat + lang + question hash + methodology)
-CREATE TABLE IF NOT EXISTS copilot_explanation_cache (
-  cache_key TEXT PRIMARY KEY,
-  refcat TEXT NOT NULL,
-  lang TEXT NOT NULL,
-  methodology_version TEXT NOT NULL,
-  response_json TEXT NOT NULL,
-  created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
-  expires_at TEXT NOT NULL
-);
-
-CREATE INDEX IF NOT EXISTS idx_copilot_cache_refcat ON copilot_explanation_cache(refcat);
-CREATE INDEX IF NOT EXISTS idx_copilot_cache_expires ON copilot_explanation_cache(expires_at);

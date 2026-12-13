@@ -35,11 +35,6 @@ export default {
           sharedTelemetryStore
             .pruneExpired()
             .catch((err) => console.error('[OpenBarrio Cron] Failed to prune expired telemetry aggregates:', err)),
-          env.DB
-            .prepare('DELETE FROM copilot_explanation_cache WHERE expires_at <= ?')
-            .bind(new Date().toISOString())
-            .run()
-            .catch((err) => console.error('[OpenBarrio Cron] Failed to prune expired copilot cache:', err)),
         ])
       );
     }

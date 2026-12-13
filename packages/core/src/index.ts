@@ -30,8 +30,6 @@ export * from './types/open-data-explorer.js';
 export * from './types/transparency.js';
 export * from './types/observatory.js';
 export * from './types/verified-card.js';
-export * from './types/copilot.js';
-export * from './copilot/rag-verifier.js';
 export * from './checklist/generate-visit-checklist.js';
 export * from './tokens/index.js';
 export * from './scoring/traffic-light.js';

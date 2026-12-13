@@ -1478,20 +1478,6 @@ export interface TranslationSchema {
     summaryIte: string;
     summaryStressed: string;
   };
-  copilot: {
-    title: string;
-    badge: string;
-    disclaimer: string;
-    placeholder: string;
-    askBtn: string;
-    loading: string;
-    disabledNotice: string;
-    cachedBadge: string;
-    citationsTitle: string;
-    presetSummary: string;
-    presetRisks: string;
-    presetRent: string;
-  };
 }
 
 export interface LanguageContextType {

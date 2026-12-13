@@ -59,10 +59,6 @@ export function buildOpenApiSpec(): Record<string, any> {
         name: 'Verified Cards',
         description: 'Objective non-purchasable agency verification cards and zero-tracking Shadow DOM widget',
       },
-      {
-        name: 'Copilot',
-        description: 'Closed-RAG dossier explanation assistant powered by Workers AI with deterministic verification',
-      },
     ],
     servers: [
       {
@@ -365,19 +361,6 @@ export function buildOpenApiSpec(): Record<string, any> {
           summary: 'Zero-tracking closed Shadow DOM Web Component bundle',
           responses: {
             '200': { description: 'JavaScript custom element bundle (<openbarrio-verified-card>)' },
-          },
-        },
-      },
-      '/api/v1/copilot/explain': {
-        post: {
-          tags: ['Copilot'],
-          summary: 'Generate verified closed-RAG dossier explanation with mandatory [F#] citations',
-          responses: {
-            '200': { description: 'Verified explanation grounded in official dossier facts or localized No consta' },
-            '400': { description: 'RFC 7807 Invalid request payload' },
-            '415': { description: 'RFC 7807 Expected application/json' },
-            '429': { description: 'RFC 7807 Copilot per-IP rate limit exceeded' },
-            '503': { description: 'RFC 7807 Copilot disabled by kill switch' },
           },
         },
       },

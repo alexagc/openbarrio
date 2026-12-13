@@ -1609,18 +1609,4 @@ export const ca: TranslationSchema = {
     summaryIte: 'Estat ITE',
     summaryStressed: 'Zona Tensionada',
   },
-  copilot: {
-    title: 'Assistent del Dossier',
-    badge: 'Només dades oficials · Amb cites',
-    disclaimer: 'Avís: assistent automatitzat basat únicament en els registres oficials carregats. No recomana comprar ni llogar i no fa valoracions ni taxacions.',
-    placeholder: 'Pregunta sobre soroll, inundabilitat, ITE, CEE o Zona Tensionada...',
-    askBtn: 'Explicar dades',
-    loading: 'Verificant cites oficials...',
-    disabledNotice: 'L’assistent de lectura no està disponible en aquest moment. Totes les dades oficials de l’informe continuen disponibles a dalt.',
-    cachedBadge: 'Resposta verificada en memòria cau',
-    citationsTitle: 'Fonts citades',
-    presetSummary: 'Resumeix els punts oficials clau',
-    presetRisks: 'Quines alertes oficials consten?',
-    presetRent: 'Què diu sobre lloguer i Zona Tensionada?',
-  },
 };

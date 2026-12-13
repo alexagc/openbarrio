@@ -336,15 +336,11 @@ This provisions `urban_planning_zones`, `municipal_security_stats`, `provincial_
 
 ---
 
-## 13. Open Platform Layers, Migration 0014 & Workers AI Copilot Kill Switch (v2.0.0)
+## 13. Open Platform Layers & Migration 0014 (v2.0.0)
 
 ### 13.1. D1 Schema Migration `0014`
 Before deploying Worker `v2.0.0`, apply migration `0014` to remote Cloudflare D1:
 ```bash
 npx wrangler d1 execute openbarrio-d1 --file=./apps/api/migrations/0014_v200_open_platform.sql --remote
 ```
-This provisions `municipal_observatory_aggregates`, `runtime_feature_flags` (seeded with `copilot_enabled = 0`), and `copilot_explanation_cache`.
-
-### 13.2. Workers AI Copilot (`COPILOT_ENABLED` & `COPILOT_MODEL`)
-* **Disabled by default:** Unless `COPILOT_ENABLED="true"` AND D1 `runtime_feature_flags.copilot_enabled = 1`, `POST /api/v1/copilot/explain` returns `503` RFC 7807 (`copilot-disabled`) without calling Workers AI.
-* **Model & Property Cache:** Defaults to `@cf/meta/llama-3.1-8b-instruct-fast` (`COPILOT_MODEL` overrideable) with `temperature: 0`. Verified responses are cached by `(refcat, lang, sha256(question), methodologyVersion)` in D1 `copilot_explanation_cache` (7-day TTL, pruned monthly in `scheduled()`).
+This provisions `municipal_observatory_aggregates` for the Municipal Observatory Pilot (`/observatorio`).

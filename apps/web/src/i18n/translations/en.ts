@@ -1609,18 +1609,4 @@ export const en: TranslationSchema = {
     summaryIte: 'ITE Status',
     summaryStressed: 'Stressed Zone',
   },
-  copilot: {
-    title: 'Dossier Assistant',
-    badge: 'Official data only · With citations',
-    disclaimer: 'Notice: automated explanation strictly grounded in loaded official records. Never recommends buying/renting and never provides price valuations.',
-    placeholder: 'Ask about official noise, flood risk, ITE, CEE, or Stressed Zone...',
-    askBtn: 'Explain data',
-    loading: 'Verifying official citations...',
-    disabledNotice: 'The reading assistant is currently unavailable. All official report data remains available above.',
-    cachedBadge: 'Verified cached response',
-    citationsTitle: 'Cited sources',
-    presetSummary: 'Summarize key official facts',
-    presetRisks: 'Which official alerts apply?',
-    presetRent: 'What applies to rent and Zona Tensionada?',
-  },
 };

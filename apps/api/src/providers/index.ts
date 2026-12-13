@@ -17,7 +17,6 @@ import {
   IBroadbandProvider,
   ISecurityProvider,
   IObservatoryProvider,
-  ICopilotProvider,
 } from './types.js';
 import { D1Database, CloudflareEnv } from '../types/env.js';
 import { CircuitBreakerRegistry, SourceSnapshotStore, defaultBreakerRegistry } from '../resilience/index.js';
@@ -71,7 +70,6 @@ import {
 } from './security.provider.js';
 import { D1ObservatoryProvider } from './observatory.provider.js';
 import { MockObservatoryProvider } from './observatory.mock.js';
-import { WorkersAiCopilotProvider, MockCopilotProvider } from './copilot.provider.js';
 
 export * from './types.js';
 export * from './catastro.provider.js';
@@ -108,7 +106,6 @@ export * from './broadband.provider.js';
 export * from './security.provider.js';
 export * from './observatory.provider.js';
 export * from './observatory.mock.js';
-export * from './copilot.provider.js';
 
 export interface ProviderContainer {
   catastro: ICatastroProvider;
@@ -129,7 +126,6 @@ export interface ProviderContainer {
   broadband: IBroadbandProvider;
   security: ISecurityProvider;
   observatory?: IObservatoryProvider;
-  copilot?: ICopilotProvider;
   snapshotStore?: SourceSnapshotStore;
   telemetryStore?: TelemetryStore;
   breaker?: CircuitBreakerRegistry;
@@ -154,7 +150,6 @@ export function createMockProviders(overrides?: Partial<ProviderContainer>): Pro
   const broadband = new MockBroadbandProvider();
   const security = new MockSecurityProvider();
   const observatory = new MockObservatoryProvider();
-  const copilot = new MockCopilotProvider();
 
   const effectiveSica = overrides?.sica || sica;
   const effectiveSnczi = overrides?.snczi || snczi;
@@ -187,7 +182,6 @@ export function createMockProviders(overrides?: Partial<ProviderContainer>): Pro
     broadband: overrides?.broadband || broadband,
     security: overrides?.security || security,
     observatory: overrides?.observatory || observatory,
-    copilot: overrides?.copilot || copilot,
     snapshotStore: overrides?.snapshotStore,
     telemetryStore: overrides?.telemetryStore || new TelemetryStore({ db: overrides?.db }),
     breaker: overrides?.breaker || defaultBreakerRegistry,
@@ -244,7 +238,6 @@ export function createProviders(
   const defaultBroadband = new D1BroadbandProvider({ db });
   const defaultSecurity = new D1SecurityProvider({ db });
   const defaultObservatory = new D1ObservatoryProvider({ db });
-  const defaultCopilot = new WorkersAiCopilotProvider();
 
   const effectiveSica = overrides?.sica || defaultSICA;
   const effectiveSnczi = overrides?.snczi || defaultSNCZI;
@@ -277,7 +270,6 @@ export function createProviders(
     broadband: overrides?.broadband || defaultBroadband,
     security: overrides?.security || defaultSecurity,
     observatory: overrides?.observatory || defaultObservatory,
-    copilot: overrides?.copilot || defaultCopilot,
     snapshotStore: overrides?.snapshotStore || snapshotStore,
     telemetryStore,
     breaker,

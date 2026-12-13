@@ -18,8 +18,6 @@ import {
   MunicipalObservatoryListResponse,
   ObservatoryExportFormat,
   VerifiedAgencyCard,
-  CopilotExplainRequest,
-  CopilotExplainResponse,
 } from '@openbarrio/core';
 
 export class ApiError extends Error {
@@ -781,25 +779,6 @@ export class OpenBarrioApiClient {
       return this.handleHttpError(res);
     }
     return (await res.json()) as VerifiedAgencyCard;
-  }
-
-  /**
-   * Requests a closed-RAG explanation of the dossier from Workers AI with deterministic verification.
-   */
-  async explainDossierWithCopilot(payload: CopilotExplainRequest): Promise<CopilotExplainResponse> {
-    const endpoint = `${this.baseUrl}/api/v1/copilot/explain`;
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: JSON.stringify(payload),
-    });
-    if (!res.ok) {
-      return this.handleHttpError(res);
-    }
-    return (await res.json()) as CopilotExplainResponse;
   }
 
   private async handleHttpError(response: Response): Promise<never> {

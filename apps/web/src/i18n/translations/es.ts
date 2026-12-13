@@ -1609,18 +1609,4 @@ export const es: TranslationSchema = {
     summaryIte: 'Estado ITE',
     summaryStressed: 'Zona Tensionada',
   },
-  copilot: {
-    title: 'Asistente del Dossier',
-    badge: 'Solo datos oficiales · Con citas',
-    disclaimer: 'Aviso: asistente automatizado basado únicamente en los registros oficiales cargados. No recomienda comprar ni alquilar y no realiza valoraciones ni tasaciones.',
-    placeholder: 'Pregunta sobre ruido, inundabilidad, ITE, CEE o Zona Tensionada...',
-    askBtn: 'Explicar datos',
-    loading: 'Verificando citas oficiales...',
-    disabledNotice: 'El asistente de lectura no está disponible en este momento. Todos los datos oficiales del informe siguen disponibles arriba.',
-    cachedBadge: 'Respuesta verificada en caché',
-    citationsTitle: 'Fuentes citadas',
-    presetSummary: 'Resume los puntos oficiales clave',
-    presetRisks: '¿Qué alertas oficiales constan?',
-    presetRent: '¿Qué dice sobre alquiler y Zona Tensionada?',
-  },
 };

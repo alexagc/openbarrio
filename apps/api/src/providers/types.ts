@@ -22,11 +22,8 @@ import {
   MunicipalitySummaryDTO,
   MunicipalityDetailDTO,
   MunicipalObservatoryRecord,
-  CopilotLanguage,
-  DossierFact,
   LayerResult,
 } from '@openbarrio/core';
-import type { CloudflareEnv } from '../types/env.js';
 
 export interface ICatastroProvider {
   /**
@@ -294,13 +291,4 @@ export interface IObservatoryProvider {
     province?: string;
     stressedOnly?: boolean;
   }): Promise<MunicipalObservatoryRecord[]>;
-}
-
-export interface ICopilotProvider {
-  generateExplanation(input: {
-    question: string;
-    facts: DossierFact[];
-    lang: CopilotLanguage;
-    env?: CloudflareEnv;
-  }): Promise<{ rawText: string; model: string }>;
 }

@@ -31,19 +31,11 @@ export interface R2Bucket {
   delete(key: string | string[]): Promise<void>;
 }
 
-export interface WorkersAiBinding {
-  run(model: string, input: Record<string, unknown>): Promise<unknown>;
-}
-
 export interface CloudflareEnv {
   DB?: D1Database;
   TILES_BUCKET?: R2Bucket;
-  AI?: WorkersAiBinding;
   ENVIRONMENT?: string;
   ALLOWED_ORIGINS?: string;
-  COPILOT_ENABLED?: string;
-  COPILOT_MODEL?: string;
-  COPILOT_LOCAL_LLM_URL?: string;
 }
 
 export interface ScheduledController {

@@ -1606,18 +1606,4 @@ export const eu: TranslationSchema = {
     summaryIte: 'ITE egoera',
     summaryStressed: 'Gune Tentsionatua',
   },
-  copilot: {
-    title: 'Dosier Laguntzailea',
-    badge: 'Datu ofizialak bakarrik · Aipamenekin',
-    disclaimer: 'Oharra: kargatutako erregistro ofizialetan soilik oinarritutako laguntzaile automatizatua. Ez du erostea edo alokatzea gomendatzen eta ez du tasaziorik egiten.',
-    placeholder: 'Galdetu zaratari, uholdeei, ITEri, CEEri edo Gune Tentsionatuari buruz...',
-    askBtn: 'Azaldu datuak',
-    loading: 'Aipamen ofizialak egiaztatzen...',
-    disabledNotice: 'Irakurketa-laguntzailea ez dago erabilgarri une honetan. Txosteneko datu ofizial guztiak goian daude eskuragarri.',
-    cachedBadge: 'Cacheko erantzun egiaztatua',
-    citationsTitle: 'Aipatutako iturriak',
-    presetSummary: 'Laburbildu datu ofizial nagusiak',
-    presetRisks: 'Zein alerta ofizial ageri dira?',
-    presetRent: 'Zer dio alokairuari eta Gune Tentsionatuari buruz?',
-  },
 };

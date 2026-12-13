@@ -23,7 +23,6 @@ const EXCLUDED_PATH_PREFIXES = [
   '/api/v1/listing/resolve',
   '/api/v1/telemetry',
   '/api/v1/status/sources',
-  '/api/v1/copilot',
   '/api/v1/tiles',
 ];
 

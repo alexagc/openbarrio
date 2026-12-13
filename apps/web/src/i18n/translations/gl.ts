@@ -1606,18 +1606,4 @@ export const gl: TranslationSchema = {
     summaryIte: 'Estado ITE',
     summaryStressed: 'Zona Tensionada',
   },
-  copilot: {
-    title: 'Asistente do Dossier',
-    badge: 'Só datos oficiais · Con citas',
-    disclaimer: 'Aviso: asistente automatizado baseado unicamente nos rexistros oficiais cargados. Non recomenda comprar nin alugar e non realiza valoracións nin taxacións.',
-    placeholder: 'Pregunta sobre ruído, inundabilidade, ITE, CEE ou Zona Tensionada...',
-    askBtn: 'Explicar datos',
-    loading: 'Verificando citas oficiais...',
-    disabledNotice: 'O asistente de lectura non está dispoñible neste momento. Todos os datos oficiais do informe seguen dispoñibles arriba.',
-    cachedBadge: 'Resposta verificada en caché',
-    citationsTitle: 'Fontes citadas',
-    presetSummary: 'Resume os puntos oficiais clave',
-    presetRisks: 'Que alertas oficiais constan?',
-    presetRent: 'Que di sobre aluguer e Zona Tensionada?',
-  },
 };
