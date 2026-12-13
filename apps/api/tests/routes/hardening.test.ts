@@ -242,7 +242,9 @@ describe('Phase 6: Cloudflare Edge Hardening & Deployment Tests', () => {
 
     it('serves local PMTiles file when available without TILES_BUCKET', async () => {
       const app = buildApp({ providers: createProviders({ useMocks: true }) });
-      const res = await app.request('/api/v1/tiles/census_tracts.pmtiles');
+      const res = await app.request('/api/v1/tiles/census_tracts.pmtiles', {
+        headers: { Range: 'bytes=0-1023' },
+      });
 
       if (res.status === 503) {
         // In ephemeral CI runners without local PMTiles generated on disk, 503 Problem Details is expected

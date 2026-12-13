@@ -74,7 +74,7 @@ export const ThematicLensSelector: React.FC<ThematicLensSelectorProps> = ({
     <div
       onClick={(e) => e.stopPropagation()}
       data-testid="thematic-lens-tabs"
-      className={`flex items-center gap-1 p-1 rounded-full bg-surface-container-low/95 backdrop-blur-md border border-outline-variant shadow-2xl ${className}`}
+      className={`inline-flex flex-wrap items-center justify-center gap-1 p-1 rounded-2xl bg-surface-container-low/95 backdrop-blur-md border border-outline-variant shadow-2xl pointer-events-auto max-w-full ${className}`}
     >
       {LENSES.map((lens) => {
         const Icon = lens.icon;
@@ -88,13 +88,13 @@ export const ThematicLensSelector: React.FC<ThematicLensSelectorProps> = ({
             data-testid={`lens-tab-${lens.id}`}
             onClick={() => onSelectLens(lens.id)}
             title={description}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full font-mono text-xs transition-all duration-150 cursor-pointer shrink-0 ${
+            className={`flex items-center gap-1 px-2.5 py-1 rounded-full font-mono text-[11px] transition-all duration-150 cursor-pointer whitespace-nowrap ${
               isActive
                 ? lens.activeColor
                 : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/80'
             }`}
           >
-            <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive && lens.id === 'solar' ? 'animate-spin-slow' : ''}`} />
+            <Icon className={`w-3 h-3 shrink-0 ${isActive && lens.id === 'solar' ? 'animate-spin-slow' : ''}`} />
             <span className="font-semibold">{label}</span>
           </button>
         );

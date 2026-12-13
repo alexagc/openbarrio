@@ -141,7 +141,12 @@ describe('Broadband Coverage Providers (SETELECO / CNMC)', () => {
 
   it('attaches report.broadband and layers.broadband in AuditService with zero impact on BarrioScore', async () => {
     const refcat = '9872023VK4797S0001WX';
-    const baseProviders = createProviders({ useMocks: true });
+    const baseProviders = createProviders({
+      useMocks: true,
+      overrides: {
+        broadband: new MockBroadbandProvider({ now: fixedNow }),
+      },
+    });
     const withoutBroadbandProviders = createProviders({
       useMocks: true,
       overrides: {
