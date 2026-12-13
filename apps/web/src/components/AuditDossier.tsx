@@ -35,7 +35,6 @@ import { NotaSimpleCard } from './dossier/NotaSimpleCard';
 import { UrbanPlanningCard } from './dossier/UrbanPlanningCard';
 import { MunicipalSecurityCard } from './dossier/MunicipalSecurityCard';
 import { AirQualityHealthCard } from './dossier/AirQualityHealthCard';
-import { CopilotPanel } from './dossier/CopilotPanel';
 import { trackAnalyticsEvent } from '../analytics';
 import { downloadCadastralGML } from '../utils/gml';
 import { DossierTab } from '../hooks/useUrlSync';
@@ -858,8 +857,6 @@ export function AuditDossier({
                 municipality={property.address.municipality}
               />
             </div>
-
-            <CopilotPanel refcat={property.cadastralReference} />
           </div>
         </div>
 

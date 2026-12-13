@@ -15,7 +15,6 @@ services:
       - USE_MOCKS=false
       - SQLITE_DB_PATH=/workspace/data/openbarrio.sqlite
       - VITE_API_URL=http://localhost:3001
-      - COPILOT_ENABLED=true
     volumes:
       - .:/workspace
       - /workspace/node_modules
