@@ -129,7 +129,7 @@ on:
       deep_territory_v170:
         description: 'v1.7.0 Deep Territory ETL (Madrid/Euskadi Planning, MIR Security, MITECO/CAMS Air Quality)'
         required: false
-        default: 'run_only'
+        default: 'run_and_sync'
         type: choice
         options:
           - run_only
@@ -758,10 +758,10 @@ jobs:
             node scripts/apply-d1-chunks.mjs packages/etl/chunks/urban_planning --remote
           fi
           if [ -f "packages/etl/dist/urban_planning.pmtiles" ]; then
-            cd apps/api && npx wrangler r2 object put openbarrio-r2/urban_planning.pmtiles --file="${{ github.workspace }}/packages/etl/dist/urban_planning.pmtiles" && cd "${{ github.workspace }}"
+            cd apps/api && npx wrangler r2 object put openbarrio-r2/urban_planning.pmtiles --file="${{ github.workspace }}/packages/etl/dist/urban_planning.pmtiles" --remote && cd "${{ github.workspace }}"
           fi
           if [ -f "packages/etl/dist/air_quality_stations.geojson" ]; then
-            cd apps/api && npx wrangler r2 object put openbarrio-r2/air_quality_stations.geojson --file="${{ github.workspace }}/packages/etl/dist/air_quality_stations.geojson" && cd "${{ github.workspace }}"
+            cd apps/api && npx wrangler r2 object put openbarrio-r2/air_quality_stations.geojson --file="${{ github.workspace }}/packages/etl/dist/air_quality_stations.geojson" --remote && cd "${{ github.workspace }}"
           fi
 
       - name: Sync Cloudflare R2 (PMTiles Vector Boundaries)
@@ -771,7 +771,7 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: apps/api
-          command: r2 object put openbarrio-r2/census_tracts.pmtiles --file=${{ github.workspace }}/packages/etl/dist/census_tracts.pmtiles
+          command: r2 object put openbarrio-r2/census_tracts.pmtiles --file=${{ github.workspace }}/packages/etl/dist/census_tracts.pmtiles --remote
 
       - name: Sync Cloudflare R2 (MITECO Floods PMTiles via S3 Multipart)
         if: inputs.dry_run != true && env.HAS_CF_TOKEN == 'true' && hashFiles('packages/etl/dist/floods.pmtiles') != '' && steps.sync-check.outputs.sync_r2 == 'true'
@@ -842,7 +842,7 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: apps/api
-          command: r2 object put openbarrio-r2/noise.pmtiles --file=${{ github.workspace }}/packages/etl/dist/noise.pmtiles
+          command: r2 object put openbarrio-r2/noise.pmtiles --file=${{ github.workspace }}/packages/etl/dist/noise.pmtiles --remote
 
       - name: Purge Cloudflare Edge Cache After D1/R2 Sync (Optional)
         if: inputs.dry_run != true && env.HAS_CF_TOKEN == 'true' && env.HAS_CF_ZONE == 'true' && (steps.sync-check.outputs.sync_ine == 'true' || steps.sync-check.outputs.sync_civic_cee == 'true' || steps.sync-check.outputs.sync_transit == 'true' || steps.sync-check.outputs.sync_broadband == 'true' || steps.sync-check.outputs.sync_r2 == 'true')
