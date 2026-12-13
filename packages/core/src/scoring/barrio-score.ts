@@ -149,59 +149,7 @@ function computeBaseBuildingScore(
  * Calculates the Barrio Due Diligence Score (0-100) using explicit missing-data handling.
  * Missing or unavailable layers never receive favorable defaults or silent points.
  */
-export function calculateBarrioScore(input: BarrioScoreInput): AuditScoreBreakdown;
-/**
- * @deprecated Use object-input `calculateBarrioScore({ property, neighborhood, ... })`.
- */
-export function calculateBarrioScore(
-  property: CadastralProperty,
-  neighborhood?: CensusTractIncome,
-  environment?: Partial<EnvironmentalData>,
-  rentalBenchmark?: RentalBenchmark,
-  connectivity?: Partial<CivicConnectivityData>,
-  urbanPlanning?: Partial<UrbanPlanningData>,
-  weights?: ScoringWeights,
-  energy?: Partial<EnergyPerformanceCertificate>,
-  vut?: Partial<VutEvaluationDTO>,
-  buildingInspection?: Partial<BuildingInspection>,
-  seismicHazard?: Partial<SeismicHazard>,
-  pedestrianIsochrones?: Partial<PedestrianIsochrones>,
-  layers?: Partial<Record<LayerKey, LayerStatusInfo>>
-): AuditScoreBreakdown;
-export function calculateBarrioScore(
-  propertyOrInput: CadastralProperty | BarrioScoreInput,
-  neighborhoodArg?: CensusTractIncome,
-  environmentArg?: Partial<EnvironmentalData>,
-  rentalBenchmarkArg?: RentalBenchmark,
-  connectivityArg?: Partial<CivicConnectivityData>,
-  urbanPlanningArg?: Partial<UrbanPlanningData>,
-  weightsArg?: ScoringWeights,
-  energyArg?: Partial<EnergyPerformanceCertificate>,
-  vutArg?: Partial<VutEvaluationDTO>,
-  buildingInspectionArg?: Partial<BuildingInspection>,
-  seismicHazardArg?: Partial<SeismicHazard>,
-  pedestrianIsochronesArg?: Partial<PedestrianIsochrones>,
-  layersArg?: Partial<Record<LayerKey, LayerStatusInfo>>
-): AuditScoreBreakdown {
-  const input: BarrioScoreInput =
-    'property' in propertyOrInput
-      ? propertyOrInput
-      : {
-          property: propertyOrInput,
-          neighborhood: neighborhoodArg,
-          environment: environmentArg,
-          rentalBenchmark: rentalBenchmarkArg,
-          connectivity: connectivityArg,
-          urbanPlanning: urbanPlanningArg,
-          weights: weightsArg,
-          energy: energyArg,
-          vut: vutArg,
-          buildingInspection: buildingInspectionArg,
-          seismicHazard: seismicHazardArg,
-          pedestrianIsochrones: pedestrianIsochronesArg,
-          layers: layersArg,
-        };
-
+export function calculateBarrioScore(input: BarrioScoreInput): AuditScoreBreakdown {
   const {
     property,
     neighborhood,
@@ -742,11 +690,6 @@ export function calculateBarrioScore(
       socioeconomic: socioeconomicScore,
       urbanPlanning: urbanPlanningScore,
     },
-    // Backward-compatibility aliases
-    socioeconomicScore,
-    buildingHealthScore,
-    acousticComfortScore,
-    climateSafetyScore,
     keyHighlights: highlights,
     keyRisks: risks,
     trafficLight,

@@ -52,11 +52,6 @@ export const AuditSubscoresSchema = Type.Object({
 export const AuditScoreBreakdownSchema = Type.Object({
   overallScore: Type.Number({ minimum: 0, maximum: 100, description: 'Weighted composite Barrio Score (0-100)' }),
   subscores: AuditSubscoresSchema,
-  // Transitional backward-compatibility aliases:
-  socioeconomicScore: Type.Number({ minimum: 0, maximum: 100, description: 'Socioeconomic standing score (0-100)' }),
-  buildingHealthScore: Type.Number({ minimum: 0, maximum: 100, description: 'Building age, construction regulations and physical health (0-100)' }),
-  acousticComfortScore: Type.Number({ minimum: 0, maximum: 100, description: 'Acoustic comfort rating (0-100)' }),
-  climateSafetyScore: Type.Number({ minimum: 0, maximum: 100, description: 'Flood and climate safety rating (0-100)' }),
   keyHighlights: Type.Array(Type.String(), { description: 'Positive attributes and strengths identified in public registers' }),
   keyRisks: Type.Array(Type.String(), { description: 'Due diligence alerts, potential renovation requirements, or environmental risks' }),
   trafficLight: Type.Optional(TrafficLightStateSchema),

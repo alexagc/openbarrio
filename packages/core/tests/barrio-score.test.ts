@@ -108,10 +108,6 @@ describe('Barrio Scoring Engine v0.3.0', () => {
     });
 
     expect(score.overallScore).toBeGreaterThanOrEqual(85);
-    expect(score.buildingHealthScore).toBeGreaterThanOrEqual(95);
-    expect(score.socioeconomicScore).toBeGreaterThanOrEqual(80);
-    expect(score.acousticComfortScore).toBeGreaterThanOrEqual(85);
-    expect(score.climateSafetyScore).toBe(100);
     expect(score.trafficLight).toBe('GREEN');
     expect(score.methodologyVersion).toBe('2.2.0');
 
@@ -160,11 +156,13 @@ describe('Barrio Scoring Engine v0.3.0', () => {
       },
     };
 
-    const score = calculateBarrioScore(vintageProperty, modestNeighborhood, riskyEnvironment);
+    const score = calculateBarrioScore({
+      property: vintageProperty,
+      neighborhood: modestNeighborhood,
+      environment: riskyEnvironment,
+    });
 
     expect(score.overallScore).toBeLessThan(60);
-    expect(score.buildingHealthScore).toBeLessThan(60);
-    expect(score.climateSafetyScore).toBeLessThanOrEqual(40);
     expect(score.subscores.building).toBeLessThan(60);
     expect(score.subscores.environmental).toBeLessThan(50);
 
@@ -181,8 +179,6 @@ describe('Barrio Scoring Engine v0.3.0', () => {
       urbanPlanning: mockUrbanPlanning,
     });
 
-    expect(score.acousticComfortScore).toBe(0);
-    expect(score.climateSafetyScore).toBe(0);
     expect(score.subscores.environmental).toBe(0);
     expect(score.pillarAvailability?.environmental).toBe(false);
     expect(score.pillarTrafficLights?.environmental).toBe('UNCERTAIN');
@@ -202,12 +198,12 @@ describe('Barrio Scoring Engine v0.3.0', () => {
       isStressedHousingZone: true,
     };
 
-    const score = calculateBarrioScore(
-      mockModernProperty,
-      mockWealthyNeighborhood,
-      mockSafeEnvironment,
-      stressedBenchmark
-    );
+    const score = calculateBarrioScore({
+      property: mockModernProperty,
+      neighborhood: mockWealthyNeighborhood,
+      environment: mockSafeEnvironment,
+      rentalBenchmark: stressedBenchmark,
+    });
 
     expect(score.keyRisks.some((r) => r.includes('Zona Tensionada'))).toBe(true);
   });
@@ -221,25 +217,24 @@ describe('Barrio Scoring Engine v0.3.0', () => {
       isStressedHousingZone: false,
     };
 
-    const score = calculateBarrioScore(
-      mockModernProperty,
-      mockWealthyNeighborhood,
-      mockSafeEnvironment,
-      unstressedBenchmark
-    );
+    const score = calculateBarrioScore({
+      property: mockModernProperty,
+      neighborhood: mockWealthyNeighborhood,
+      environment: mockSafeEnvironment,
+      rentalBenchmark: unstressedBenchmark,
+    });
 
     expect(score.keyHighlights.some((h) => h.includes('Unrestricted rental market'))).toBe(true);
   });
 
   it('incorporates comprehensive 15-minute civic connectivity indicators and highlights', () => {
-    const score = calculateBarrioScore(
-      mockModernProperty,
-      mockWealthyNeighborhood,
-      mockSafeEnvironment,
-      undefined,
-      mockCivicConnectivity,
-      mockUrbanPlanning
-    );
+    const score = calculateBarrioScore({
+      property: mockModernProperty,
+      neighborhood: mockWealthyNeighborhood,
+      environment: mockSafeEnvironment,
+      connectivity: mockCivicConnectivity,
+      urbanPlanning: mockUrbanPlanning,
+    });
 
     expect(score.subscores.connectivity).toBe(92);
     expect(score.keyHighlights.some((h) => h.includes('15-minute civic connectivity'))).toBe(true);
@@ -255,13 +250,12 @@ describe('Barrio Scoring Engine v0.3.0', () => {
       facilitiesWithin15MinCount: 1,
     };
 
-    const score = calculateBarrioScore(
-      mockModernProperty,
-      mockWealthyNeighborhood,
-      mockSafeEnvironment,
-      undefined,
-      poorConnectivity
-    );
+    const score = calculateBarrioScore({
+      property: mockModernProperty,
+      neighborhood: mockWealthyNeighborhood,
+      environment: mockSafeEnvironment,
+      connectivity: poorConnectivity,
+    });
 
     expect(score.subscores.connectivity).toBe(35);
     expect(score.keyRisks.some((r) => r.includes('Limited 15-minute civic walkability'))).toBe(true);
@@ -276,14 +270,12 @@ describe('Barrio Scoring Engine v0.3.0', () => {
       isStressedHousingZone: false,
     };
 
-    const score = calculateBarrioScore(
-      mockModernProperty,
-      mockWealthyNeighborhood,
-      mockSafeEnvironment,
-      undefined,
-      undefined,
-      rusticProtected
-    );
+    const score = calculateBarrioScore({
+      property: mockModernProperty,
+      neighborhood: mockWealthyNeighborhood,
+      environment: mockSafeEnvironment,
+      urbanPlanning: rusticProtected,
+    });
 
     expect(score.subscores.urbanPlanning).toBeLessThanOrEqual(30);
     expect(score.keyRisks.some((r) => r.includes('Suelo Rústico Protegido'))).toBe(true);
@@ -302,7 +294,11 @@ describe('Barrio Scoring Engine v0.3.0', () => {
       },
     };
 
-    const scoreGood = calculateBarrioScore(mockModernProperty, mockWealthyNeighborhood, envWithGoodAqi);
+    const scoreGood = calculateBarrioScore({
+      property: mockModernProperty,
+      neighborhood: mockWealthyNeighborhood,
+      environment: envWithGoodAqi,
+    });
     expect(scoreGood.keyHighlights.some((h) => h.includes('air quality recorded at station Plaza del Carmen'))).toBe(true);
     expect(scoreGood.subscores.environmental).toBeGreaterThanOrEqual(90);
 
@@ -317,20 +313,23 @@ describe('Barrio Scoring Engine v0.3.0', () => {
       },
     };
 
-    const scorePoor = calculateBarrioScore(mockModernProperty, mockWealthyNeighborhood, envWithPoorAqi);
+    const scorePoor = calculateBarrioScore({
+      property: mockModernProperty,
+      neighborhood: mockWealthyNeighborhood,
+      environment: envWithPoorAqi,
+    });
     expect(scorePoor.keyRisks.some((r) => r.includes('Poor air quality recorded at station Escuelas Aguirre'))).toBe(true);
     expect(scorePoor.subscores.environmental).toBeLessThan(scoreGood.subscores.environmental);
   });
 
   it('guarantees all subscores and overall score are bounded between 0 and 100', () => {
-    const score = calculateBarrioScore(
-      mockModernProperty,
-      mockWealthyNeighborhood,
-      mockSafeEnvironment,
-      undefined,
-      mockCivicConnectivity,
-      mockUrbanPlanning
-    );
+    const score = calculateBarrioScore({
+      property: mockModernProperty,
+      neighborhood: mockWealthyNeighborhood,
+      environment: mockSafeEnvironment,
+      connectivity: mockCivicConnectivity,
+      urbanPlanning: mockUrbanPlanning,
+    });
 
     const subscores = score.subscores;
     expect(subscores.building).toBeGreaterThanOrEqual(0);
@@ -348,41 +347,37 @@ describe('Barrio Scoring Engine v0.3.0', () => {
   });
 
   it('incorporates Energy Performance Certificate (CEE) ratings into building score and key highlights/risks', () => {
-    const scoreWithHighCee = calculateBarrioScore(
-      mockModernProperty,
-      mockWealthyNeighborhood,
-      mockSafeEnvironment,
-      undefined,
-      mockCivicConnectivity,
-      mockUrbanPlanning,
-      undefined,
-      {
+    const scoreWithHighCee = calculateBarrioScore({
+      property: mockModernProperty,
+      neighborhood: mockWealthyNeighborhood,
+      environment: mockSafeEnvironment,
+      connectivity: mockCivicConnectivity,
+      urbanPlanning: mockUrbanPlanning,
+      energy: {
         ratingEmissions: 'A',
         ratingConsumption: 'A',
         co2Emissions: 7.2,
         isEstimated: false,
         scope: 'building',
-      }
-    );
+      },
+    });
 
     expect(scoreWithHighCee.keyHighlights.some((h) => h.includes('High Energy Performance Certificate'))).toBe(true);
 
-    const scoreWithLowCee = calculateBarrioScore(
-      mockModernProperty,
-      mockWealthyNeighborhood,
-      mockSafeEnvironment,
-      undefined,
-      mockCivicConnectivity,
-      mockUrbanPlanning,
-      undefined,
-      {
+    const scoreWithLowCee = calculateBarrioScore({
+      property: mockModernProperty,
+      neighborhood: mockWealthyNeighborhood,
+      environment: mockSafeEnvironment,
+      connectivity: mockCivicConnectivity,
+      urbanPlanning: mockUrbanPlanning,
+      energy: {
         ratingEmissions: 'G',
         ratingConsumption: 'G',
         co2Emissions: 62.5,
         isEstimated: true,
         scope: 'building',
-      }
-    );
+      },
+    });
 
     expect(scoreWithLowCee.keyRisks.some((r) => r.includes('Low Energy Performance rating'))).toBe(true);
   });
@@ -401,14 +396,13 @@ describe('Barrio Scoring Engine v0.3.0', () => {
       typology: 'VACANT_PLOT',
     };
 
-    const result = calculateBarrioScore(
-      vacantPlotProperty,
-      mockWealthyNeighborhood,
-      mockSafeEnvironment,
-      undefined,
-      mockCivicConnectivity,
-      mockUrbanPlanning
-    );
+    const result = calculateBarrioScore({
+      property: vacantPlotProperty,
+      neighborhood: mockWealthyNeighborhood,
+      environment: mockSafeEnvironment,
+      connectivity: mockCivicConnectivity,
+      urbanPlanning: mockUrbanPlanning,
+    });
 
     expect(result.overallScore).toBeGreaterThanOrEqual(80);
     expect(result.subscores.building).toBeGreaterThanOrEqual(90);
@@ -430,14 +424,13 @@ describe('Barrio Scoring Engine v0.3.0', () => {
       typology: 'INDUSTRIAL',
     };
 
-    const result = calculateBarrioScore(
-      industrialProperty,
-      mockWealthyNeighborhood,
-      mockSafeEnvironment,
-      undefined,
-      mockCivicConnectivity,
-      mockUrbanPlanning
-    );
+    const result = calculateBarrioScore({
+      property: industrialProperty,
+      neighborhood: mockWealthyNeighborhood,
+      environment: mockSafeEnvironment,
+      connectivity: mockCivicConnectivity,
+      urbanPlanning: mockUrbanPlanning,
+    });
 
     expect(result.subscores.building).toBeGreaterThanOrEqual(90);
     expect(result.keyHighlights.some((h) => h.includes('CTE/RSCIEI'))).toBe(true);

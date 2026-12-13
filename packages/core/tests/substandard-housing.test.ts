@@ -443,7 +443,7 @@ describe('Phase 22: Infravivienda / Substandard Commercial-to-Residential Heuris
       },
     };
 
-    it('applies up to 25 points penalty to buildingHealthScore and urbanPlanningScore when substandard housing is detected', () => {
+    it('applies up to 25 points penalty to subscores.building and subscores.urbanPlanning when substandard housing is detected', () => {
       const mockUrbanPlanning = {
         landClassification: 'URBAN_CONSOLIDATED' as const,
         isProtectedLand: false,
@@ -466,7 +466,6 @@ describe('Phase 22: Infravivienda / Substandard Commercial-to-Residential Heuris
 
       // Building health penalty: ~25 points difference
       expect(substandardScore.subscores.building).toBeLessThanOrEqual(regularScore.subscores.building - 20);
-      expect(substandardScore.buildingHealthScore).toBeLessThanOrEqual(regularScore.buildingHealthScore - 20);
 
       // Urban planning penalty: 25 points difference
       expect(substandardScore.subscores.urbanPlanning).toBe(regularScore.subscores.urbanPlanning - 25);
@@ -476,7 +475,11 @@ describe('Phase 22: Infravivienda / Substandard Commercial-to-Residential Heuris
     });
 
     it('inserts high-priority due diligence alerts at the beginning of keyRisks', () => {
-      const score = calculateBarrioScore(commercialGroundFloorProperty, mockNeighborhood, mockEnvironment);
+      const score = calculateBarrioScore({
+        property: commercialGroundFloorProperty,
+        neighborhood: mockNeighborhood,
+        environment: mockEnvironment,
+      });
 
       expect(score.keyRisks.length).toBeGreaterThan(0);
       const topRisk = score.keyRisks[0];
@@ -489,7 +492,11 @@ describe('Phase 22: Infravivienda / Substandard Commercial-to-Residential Heuris
     });
 
     it('attaches substandardHousing alert object directly to AuditScoreBreakdown', () => {
-      const score = calculateBarrioScore(commercialGroundFloorProperty, mockNeighborhood, mockEnvironment);
+      const score = calculateBarrioScore({
+        property: commercialGroundFloorProperty,
+        neighborhood: mockNeighborhood,
+        environment: mockEnvironment,
+      });
 
       expect(score.substandardHousing).toBeDefined();
       expect(score.substandardHousing?.severity).toBe('HIGH');
@@ -499,8 +506,16 @@ describe('Phase 22: Infravivienda / Substandard Commercial-to-Residential Heuris
     });
 
     it('ensures computeBarrioScore alias returns identical output to calculateBarrioScore', () => {
-      const resCalc = calculateBarrioScore(commercialGroundFloorProperty, mockNeighborhood, mockEnvironment);
-      const resComp = computeBarrioScore(commercialGroundFloorProperty, mockNeighborhood, mockEnvironment);
+      const resCalc = calculateBarrioScore({
+        property: commercialGroundFloorProperty,
+        neighborhood: mockNeighborhood,
+        environment: mockEnvironment,
+      });
+      const resComp = computeBarrioScore({
+        property: commercialGroundFloorProperty,
+        neighborhood: mockNeighborhood,
+        environment: mockEnvironment,
+      });
 
       expect(resComp).toEqual(resCalc);
     });
@@ -555,7 +570,11 @@ describe('Phase 22: Infravivienda / Substandard Commercial-to-Residential Heuris
         },
       };
 
-      const score = calculateBarrioScore(sampleProperty, mockNeighborhood, mockEnvironment);
+      const score = calculateBarrioScore({
+        property: sampleProperty,
+        neighborhood: mockNeighborhood,
+        environment: mockEnvironment,
+      });
       expect(Value.Check(AuditScoreBreakdownSchema, score)).toBe(true);
     });
 
@@ -580,7 +599,11 @@ describe('Phase 22: Infravivienda / Substandard Commercial-to-Residential Heuris
         },
       };
 
-      const score = calculateBarrioScore(sampleProperty, mockNeighborhood, mockEnvironment);
+      const score = calculateBarrioScore({
+        property: sampleProperty,
+        neighborhood: mockNeighborhood,
+        environment: mockEnvironment,
+      });
       const alert = detectSubstandardHousingAlert(sampleProperty);
 
       const mockReport = {

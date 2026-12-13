@@ -116,19 +116,17 @@ function makeProperty(overrides: Partial<CadastralProperty> = {}): CadastralProp
 
 describe('BarrioScore Golden Snapshots (v1.3.2 safety net)', () => {
   it('golden 1: RESIDENTIAL modern prime (all pillars favorable)', () => {
-    const score = calculateBarrioScore(
-      makeProperty(),
-      baseNeighborhood,
-      safeEnvironment,
-      undefined,
-      primeConnectivity,
-      consolidatedUrban,
-      undefined,
-      classAEnergy,
-      lowVut,
-      favorableIte,
-      lowSeismic
-    );
+    const score = calculateBarrioScore({
+      property: makeProperty(),
+      neighborhood: baseNeighborhood,
+      environment: safeEnvironment,
+      connectivity: primeConnectivity,
+      urbanPlanning: consolidatedUrban,
+      energy: classAEnergy,
+      vut: lowVut,
+      buildingInspection: favorableIte,
+      seismicHazard: lowSeismic,
+    });
 
     expect(score.subscores).toEqual({
       connectivity: 92,
@@ -175,25 +173,21 @@ describe('BarrioScore Golden Snapshots (v1.3.2 safety net)', () => {
       isVulnerableToSeismic: true,
     };
 
-    const score = calculateBarrioScore(
-      vintageProp,
-      modestNeighborhood,
-      riskyEnv,
-      undefined,
-      { walkScore15Min: 60, facilitiesWithin15MinCount: 5 },
-      {
+    const score = calculateBarrioScore({
+      property: vintageProp,
+      neighborhood: modestNeighborhood,
+      environment: riskyEnv,
+      connectivity: { walkScore15Min: 60, facilitiesWithin15MinCount: 5 },
+      urbanPlanning: {
         landClassification: 'URBAN_CONSOLIDATED',
         isProtectedLand: false,
         declaredRenovationsCount: 0,
         lastRenovationYear: null,
         isStressedHousingZone: false,
       },
-      undefined,
-      undefined,
-      undefined,
-      unfavorableIte,
-      highSeismic
-    );
+      buildingInspection: unfavorableIte,
+      seismicHazard: highSeismic,
+    });
 
     expect(score.subscores).toEqual({
       connectivity: 60,
@@ -225,14 +219,13 @@ describe('BarrioScore Golden Snapshots (v1.3.2 safety net)', () => {
       },
     });
 
-    const score = calculateBarrioScore(
-      substandardProp,
-      baseNeighborhood,
-      safeEnvironment,
-      undefined,
-      primeConnectivity,
-      consolidatedUrban
-    );
+    const score = calculateBarrioScore({
+      property: substandardProp,
+      neighborhood: baseNeighborhood,
+      environment: safeEnvironment,
+      connectivity: primeConnectivity,
+      urbanPlanning: consolidatedUrban,
+    });
 
     expect(score.subscores).toEqual({
       connectivity: 92,
@@ -258,14 +251,13 @@ describe('BarrioScore Golden Snapshots (v1.3.2 safety net)', () => {
       },
     });
 
-    const score = calculateBarrioScore(
-      vacantPlot,
-      baseNeighborhood,
-      safeEnvironment,
-      undefined,
-      primeConnectivity,
-      consolidatedUrban
-    );
+    const score = calculateBarrioScore({
+      property: vacantPlot,
+      neighborhood: baseNeighborhood,
+      environment: safeEnvironment,
+      connectivity: primeConnectivity,
+      urbanPlanning: consolidatedUrban,
+    });
 
     expect(score.subscores).toEqual({
       connectivity: 92,
@@ -291,20 +283,19 @@ describe('BarrioScore Golden Snapshots (v1.3.2 safety net)', () => {
       },
     });
 
-    const score = calculateBarrioScore(
-      rusticProp,
-      baseNeighborhood,
-      safeEnvironment,
-      undefined,
-      { walkScore15Min: 30, facilitiesWithin15MinCount: 1 },
-      {
+    const score = calculateBarrioScore({
+      property: rusticProp,
+      neighborhood: baseNeighborhood,
+      environment: safeEnvironment,
+      connectivity: { walkScore15Min: 30, facilitiesWithin15MinCount: 1 },
+      urbanPlanning: {
         landClassification: 'RUSTIC_PROTECTED',
         isProtectedLand: true,
         declaredRenovationsCount: 0,
         lastRenovationYear: null,
         isStressedHousingZone: false,
-      }
-    );
+      },
+    });
 
     expect(score.subscores).toEqual({
       connectivity: 30,
@@ -329,14 +320,13 @@ describe('BarrioScore Golden Snapshots (v1.3.2 safety net)', () => {
       },
     });
 
-    const score = calculateBarrioScore(
-      industrialProp,
-      baseNeighborhood,
-      safeEnvironment,
-      undefined,
-      primeConnectivity,
-      consolidatedUrban
-    );
+    const score = calculateBarrioScore({
+      property: industrialProp,
+      neighborhood: baseNeighborhood,
+      environment: safeEnvironment,
+      connectivity: primeConnectivity,
+      urbanPlanning: consolidatedUrban,
+    });
 
     expect(score.subscores).toEqual({
       connectivity: 92,
@@ -360,16 +350,14 @@ describe('BarrioScore Golden Snapshots (v1.3.2 safety net)', () => {
       },
     });
 
-    const score = calculateBarrioScore(
-      commercialProp,
-      baseNeighborhood,
-      safeEnvironment,
-      undefined,
-      primeConnectivity,
-      consolidatedUrban,
-      undefined,
-      classAEnergy
-    );
+    const score = calculateBarrioScore({
+      property: commercialProp,
+      neighborhood: baseNeighborhood,
+      environment: safeEnvironment,
+      connectivity: primeConnectivity,
+      urbanPlanning: consolidatedUrban,
+      energy: classAEnergy,
+    });
 
     expect(score.subscores).toEqual({
       connectivity: 92,
@@ -393,14 +381,13 @@ describe('BarrioScore Golden Snapshots (v1.3.2 safety net)', () => {
       },
     });
 
-    const score = calculateBarrioScore(
-      equipmentProp,
-      baseNeighborhood,
-      safeEnvironment,
-      undefined,
-      primeConnectivity,
-      consolidatedUrban
-    );
+    const score = calculateBarrioScore({
+      property: equipmentProp,
+      neighborhood: baseNeighborhood,
+      environment: safeEnvironment,
+      connectivity: primeConnectivity,
+      urbanPlanning: consolidatedUrban,
+    });
 
     expect(score.subscores).toEqual({
       connectivity: 92,
@@ -425,8 +412,6 @@ describe('BarrioScore Golden Snapshots (v1.3.2 safety net)', () => {
       },
     });
 
-    expect(score.acousticComfortScore).toBe(0);
-    expect(score.climateSafetyScore).toBe(100);
     expect(score.subscores.environmental).toBe(100);
     expect(score.pillarTrafficLights?.environmental).toBe('UNCERTAIN');
     expect(score.trafficLight).toBe('AMBER');

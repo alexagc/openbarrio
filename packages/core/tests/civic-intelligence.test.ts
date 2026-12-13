@@ -208,41 +208,31 @@ describe('Phase 16 Core Civic Intelligence & Urban 3D DTOs', () => {
     };
 
     it('penalizes building score and flags risk when official CEE is expired under RD 390/2021', () => {
-      const activeScore = calculateBarrioScore(
-        mockProperty,
-        mockNeighborhood,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        {
+      const activeScore = calculateBarrioScore({
+        property: mockProperty,
+        neighborhood: mockNeighborhood,
+        energy: {
           ratingEmissions: 'D',
           ratingConsumption: 'D',
           isEstimated: false,
           isExpired: false,
           validUntil: '2030-05-01',
           scope: 'unit',
-        }
-      );
+        },
+      });
 
-      const expiredScore = calculateBarrioScore(
-        mockProperty,
-        mockNeighborhood,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        {
+      const expiredScore = calculateBarrioScore({
+        property: mockProperty,
+        neighborhood: mockNeighborhood,
+        energy: {
           ratingEmissions: 'D',
           ratingConsumption: 'D',
           isEstimated: false,
           isExpired: true,
           validUntil: '2023-01-15',
           scope: 'unit',
-        }
-      );
+        },
+      });
 
       expect(expiredScore.subscores.building).toBeLessThan(activeScore.subscores.building);
       expect(expiredScore.keyRisks.some((r) => r.includes('Official Energy Performance Certificate expired'))).toBe(true);
