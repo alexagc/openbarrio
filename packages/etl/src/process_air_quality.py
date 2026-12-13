@@ -342,21 +342,12 @@ def process_air_quality(output_dir: Path, use_sample: bool = False) -> dict[str,
             f"{pm10 if pm10 is not None else 'NULL'}, {o3 if o3 is not None else 'NULL'}, "
             f"{so2 if so2 is not None else 'NULL'}, {sql_str(source_date)});"
         )
-        half = 0.05
         cams_features.append(
             {
                 "type": "Feature",
                 "geometry": {
-                    "type": "Polygon",
-                    "coordinates": [
-                        [
-                            [round(glon - half, 4), round(glat - half, 4)],
-                            [round(glon + half, 4), round(glat - half, 4)],
-                            [round(glon + half, 4), round(glat + half, 4)],
-                            [round(glon - half, 4), round(glat + half, 4)],
-                            [round(glon - half, 4), round(glat - half, 4)],
-                        ]
-                    ],
+                    "type": "Point",
+                    "coordinates": [round(glon, 4), round(glat, 4)],
                 },
                 "properties": {
                     "cell_id": cid,

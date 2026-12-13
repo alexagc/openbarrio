@@ -237,16 +237,13 @@ export function useEnvironmentalLayers({
         );
       }
 
-      // 5. Copernicus CAMS 10x10 km regional grid + MITECO Air Quality Station Markers
-      if (map.getLayer('air-quality-cams-fill')) {
+      // 5. Copernicus CAMS 10x10 km regional heatmap + MITECO Air Quality Station Markers
+      if (map.getLayer('air-quality-cams-heatmap')) {
         map.setLayoutProperty(
-          'air-quality-cams-fill',
+          'air-quality-cams-heatmap',
           'visibility',
           showAirQuality ? 'visible' : 'none'
         );
-        if (showAirQuality) {
-          map.setPaintProperty('air-quality-cams-fill', 'fill-opacity', 0.25 * airQualityOpacity);
-        }
       }
       if (map.getLayer('air-quality-stations-halo')) {
         map.setLayoutProperty(
