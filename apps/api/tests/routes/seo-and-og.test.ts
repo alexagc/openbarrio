@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { Hono } from 'hono';
 import { createV1Routes } from '../../src/routes/index.js';
 import { createMockProviders, ProviderContainer } from '../../src/providers/index.js';
+import { problemDetailsErrorHandler } from '../../src/errors/problem-details.js';
 
 describe('Phase 21: Programmatic SEO & OpenGraph Routes Integration', () => {
   let app: Hono;
@@ -10,6 +11,7 @@ describe('Phase 21: Programmatic SEO & OpenGraph Routes Integration', () => {
   beforeEach(() => {
     providers = createMockProviders();
     app = new Hono();
+    app.onError(problemDetailsErrorHandler);
     app.route('/api/v1', createV1Routes(providers));
   });
 
@@ -58,6 +60,19 @@ describe('Phase 21: Programmatic SEO & OpenGraph Routes Integration', () => {
       const json = await res.json();
       expect(json.name).toBe('Madrid');
       expect(json.radonZone).toBe('Zona I');
+    });
+
+    it('returns RFC 7807 404 when municipality does not exist and 400 on invalid pagination', async () => {
+      const notFoundRes = await app.request('/api/v1/municipalities/non-existent-city');
+      expect(notFoundRes.status).toBe(404);
+      expect(notFoundRes.headers.get('Content-Type')).toContain('application/problem+json');
+      const notFoundBody = await notFoundRes.json();
+      expect(notFoundBody.type).toBe('https://openbarrio.org/errors/municipality-not-found');
+      expect(notFoundBody.status).toBe(404);
+
+      const badLimitRes = await app.request('/api/v1/municipalities?limit=999');
+      expect(badLimitRes.status).toBe(400);
+      expect(badLimitRes.headers.get('Content-Type')).toContain('application/problem+json');
     });
   });
 
@@ -128,6 +143,8 @@ describe('Phase 21: Programmatic SEO & OpenGraph Routes Integration', () => {
       expect(xml).toContain('https://openbarrio.org/municipio/madrid');
       expect(xml).toContain('https://openbarrio.org/municipality/madrid');
       expect(xml).toContain('https://openbarrio.org/municipi/madrid');
+      expect(xml).toContain('https://openbarrio.org/observatorio');
+      expect(xml).toContain('https://openbarrio.org/behatokia');
     });
   });
 });

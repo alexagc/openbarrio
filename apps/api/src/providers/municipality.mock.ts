@@ -467,34 +467,7 @@ export class MockMunicipalityProvider implements IMunicipalityProvider {
     );
 
     if (!found) {
-      // Fallback synthesis for any unknown municipality code
-      const provCode = term.length === 5 ? term.slice(0, 2) : '28';
-      const itp = REGIONAL_ITP_RATES[provCode]?.ratePct || 8.0;
-      const ccaa = REGIONAL_ITP_RATES[provCode]?.community || 'España';
-
-      return {
-        code: term.length === 5 ? term : '00000',
-        name: term.charAt(0).toUpperCase() + term.slice(1),
-        slug: slugifySpanishMunicipality(term),
-        provinceCode: provCode,
-        provinceName: ccaa,
-        autonomousCommunity: ccaa,
-        averageHouseholdIncomeEur: 33000,
-        medianHouseholdIncomeEur: 29000,
-        averagePersonIncomeEur: 14500,
-        percentileNational: 65,
-        isStressedMarket: false,
-        serpaviMedianEurM2: 10.0,
-        serpaviRangeEurM2: { lower: 8.0, upper: 12.5 },
-        radonZone: 'Zona 0',
-        totalCensusSections: 25,
-        medianAge: 44.0,
-        singlePersonHouseholdPct: 28.0,
-        estimatedBarrioScore: 80,
-        sampleProperties: [],
-        itpGeneralRatePct: itp,
-        updatedAt: new Date().toISOString(),
-      };
+      throw new Error(`Municipality '${slugOrCode}' not found`);
     }
 
     const itp = REGIONAL_ITP_RATES[found.provCode]?.ratePct || 8.0;

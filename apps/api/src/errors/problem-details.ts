@@ -181,6 +181,42 @@ export class TelemetryPayloadTooLargeError extends ProblemDetailsException {
   }
 }
 
+export class MunicipalityNotFoundError extends ProblemDetailsException {
+  constructor(slugOrCode: string, instance?: string) {
+    super({
+      status: 404,
+      type: 'https://openbarrio.org/errors/municipality-not-found',
+      title: 'Municipality Not Found',
+      detail: `No municipality matches identifier '${slugOrCode}'`,
+      instance,
+    });
+  }
+}
+
+export class CopilotDisabledError extends ProblemDetailsException {
+  constructor(instance?: string) {
+    super({
+      status: 503,
+      type: 'https://openbarrio.org/errors/copilot-disabled',
+      title: 'Explanation Copilot Disabled',
+      detail: 'The AI explanation copilot is currently disabled by platform configuration.',
+      instance,
+    });
+  }
+}
+
+export class CopilotPolicyRejectedError extends ProblemDetailsException {
+  constructor(detail: string, instance?: string) {
+    super({
+      status: 422,
+      type: 'https://openbarrio.org/errors/copilot-policy-rejected',
+      title: 'Copilot Request Outside Official Scope',
+      detail,
+      instance,
+    });
+  }
+}
+
 /**
  * Hono error handler transforming exceptions and validation failures into RFC 7807 payloads.
  */
