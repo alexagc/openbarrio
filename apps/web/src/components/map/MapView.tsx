@@ -540,7 +540,7 @@ export function MapView({
       </div>
 
       {/* Centered Floating Thematic Lens Selector (Fase 20 - Decision A2) */}
-      <div className="absolute top-3 left-1/2 -translate-x-1/2 z-30 max-w-[calc(100vw-24px)] overflow-x-auto no-scrollbar pointer-events-auto">
+      <div className={`absolute top-12 inset-x-3 z-30 flex justify-center pointer-events-none ${is3DMode ? 'lg:top-3 lg:left-[160px] lg:right-[240px]' : 'lg:top-3 lg:left-[276px] lg:right-[64px]'}`}>
         <ThematicLensSelector
           activeLens={activeLens}
           onSelectLens={handleSelectLens}
@@ -549,12 +549,14 @@ export function MapView({
 
       {/* Out-of-pilot banner when inspecting Urban Planning outside Madrid / Basque Country */}
       {activeLens === 'planning' && !isInsideUrbanPlanningPilot(activeLat, activeLon) && (
-        <div
-          data-testid="planning-pilot-coverage-banner"
-          onClick={(e) => e.stopPropagation()}
-          className="absolute top-14 left-1/2 -translate-x-1/2 z-30 max-w-md px-3 py-1.5 rounded-lg bg-surface-container/95 backdrop-blur-md border border-indigo-400/40 text-[11px] font-mono text-on-surface shadow-lg text-center"
-        >
-          {t('map.planningOutOfPilotBanner')}
+        <div className="absolute top-28 lg:top-20 inset-x-3 lg:left-[276px] lg:right-[64px] z-30 flex justify-center pointer-events-none">
+          <div
+            data-testid="planning-pilot-coverage-banner"
+            onClick={(e) => e.stopPropagation()}
+            className="pointer-events-auto max-w-md px-3 py-1.5 rounded-lg bg-surface-container/95 backdrop-blur-md border border-indigo-400/40 text-[11px] font-mono text-on-surface shadow-lg text-center"
+          >
+            {t('map.planningOutOfPilotBanner')}
+          </div>
         </div>
       )}
 

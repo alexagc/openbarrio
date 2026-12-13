@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { DatabaseSync } from 'node:sqlite';
 
 const DATA_DIR = path.resolve(process.cwd(), 'data');
@@ -549,9 +550,41 @@ if (broadbandDistSql && broadbandCount === 0) {
   console.log(`✅ Seeded ${bbRows.length} SETELECO / CNMC broadband coverage rows.`);
 }
 
-// 9. Seed v1.7.0 Deep Territory Layers (Pilot Urban Planning, MIR Security, MITECO/CAMS Air Quality)
+// 9. Ensure v1.7.0 Deep Territory Layers (Pilot Urban Planning, MIR Security, MITECO/CAMS Air Quality)
+function tryRunEtl(scriptRelPath, args = []) {
+  try {
+    execFileSync('python3', [path.resolve(process.cwd(), scriptRelPath), ...args], {
+      stdio: 'inherit',
+      timeout: 600000,
+    });
+    return true;
+  } catch (err) {
+    console.warn(`⚠️ [OpenBarrio] Live ETL ${scriptRelPath} skipped/failed (${err?.message || err}); falling back to seeds if empty.`);
+    return false;
+  }
+}
+
+const etlDistDir = path.resolve(process.cwd(), 'packages/etl/dist');
+fs.mkdirSync(etlDistDir, { recursive: true });
+
+// 9a. Urban Planning Pilot (Madrid + Euskadi WFS/INSPIRE -> D1 SQL + urban_planning.pmtiles)
 const upZonesCount = Number(db.prepare('SELECT count(*) as total FROM urban_planning_zones').get()?.total || 0);
-if (upZonesCount === 0) {
+const localUpPmtiles = path.resolve(process.cwd(), 'data/urban_planning.pmtiles');
+if (upZonesCount < 50 || !fs.existsSync(localUpPmtiles)) {
+  console.log('🏛️ Syncing live Urban Planning pilot (Madrid + Euskadi) for local parity...');
+  tryRunEtl('packages/etl/src/process_urban_planning.py', ['--output-dir', etlDistDir]);
+  const upSql = path.join(etlDistDir, 'urban_planning.sql');
+  if (fs.existsSync(upSql)) {
+    db.exec(fs.readFileSync(upSql, 'utf8'));
+  }
+  const builtPmtiles = path.join(etlDistDir, 'urban_planning.pmtiles');
+  if (fs.existsSync(builtPmtiles)) {
+    fs.copyFileSync(builtPmtiles, localUpPmtiles);
+  }
+}
+
+const upZonesAfter = Number(db.prepare('SELECT count(*) as total FROM urban_planning_zones').get()?.total || 0);
+if (upZonesAfter === 0) {
   const upStmt = db.prepare(`
     INSERT OR REPLACE INTO urban_planning_zones
     (zone_id, pilot_region, municipality_code, land_classification, raw_classification, zoning_code, ordinance_label, is_protected, out_of_ordinance, min_lat, max_lat, min_lon, max_lon, centroid_lat, centroid_lon, source_dataset, source_date)
@@ -570,7 +603,18 @@ if (upZonesCount === 0) {
 }
 
 const secCount = Number(db.prepare('SELECT count(*) as total FROM municipal_security_stats').get()?.total || 0);
-if (secCount === 0) {
+const secRuralCount = Number(db.prepare('SELECT count(*) as total FROM provincial_rural_security_stats').get()?.total || 0);
+if (secCount < 100 || secRuralCount < 50) {
+  console.log('📊 Syncing live Ministerio del Interior SEC series (431 munis + 52 provinces)...');
+  tryRunEtl('packages/etl/src/process_mir_security.py', ['--output-dir', etlDistDir]);
+  const secSql = path.join(etlDistDir, 'mir_security.sql');
+  if (fs.existsSync(secSql)) {
+    db.exec(fs.readFileSync(secSql, 'utf8'));
+  }
+}
+
+const secAfter = Number(db.prepare('SELECT count(*) as total FROM municipal_security_stats').get()?.total || 0);
+if (secAfter === 0) {
   const secStmt = db.prepare(`
     INSERT OR REPLACE INTO municipal_security_stats
     (municipality_code, municipality_name, province_code, province_name, ccaa_name, population_ref, period_label, source_date, total_offenses_per_1000, conventional_per_1000, home_burglaries_per_1000, yoy_change_pct, ccaa_rate_per_1000, national_rate_per_1000, series_json)
@@ -603,7 +647,22 @@ if (secCount === 0) {
 }
 
 const aqCount = Number(db.prepare('SELECT count(*) as total FROM air_quality_stations').get()?.total || 0);
-if (aqCount === 0) {
+const localAqGeojson = path.resolve(process.cwd(), 'data/air_quality_stations.geojson');
+if (aqCount < 100 || !fs.existsSync(localAqGeojson)) {
+  console.log('🌬️ Syncing live MITECO official air quality stations (783+ stations)...');
+  tryRunEtl('packages/etl/src/process_air_quality.py', ['--output-dir', etlDistDir]);
+  const aqSql = path.join(etlDistDir, 'air_quality_stations.sql');
+  if (fs.existsSync(aqSql)) {
+    db.exec(fs.readFileSync(aqSql, 'utf8'));
+  }
+  const builtGeojson = path.join(etlDistDir, 'air_quality_stations.geojson');
+  if (fs.existsSync(builtGeojson)) {
+    fs.copyFileSync(builtGeojson, localAqGeojson);
+  }
+}
+
+const aqAfter = Number(db.prepare('SELECT count(*) as total FROM air_quality_stations').get()?.total || 0);
+if (aqAfter === 0) {
   const aqStmt = db.prepare(`
     INSERT OR REPLACE INTO air_quality_stations
     (station_code, european_code, station_name, municipality_name, latitude, longitude, aqi_index, category, no2_ug_m3, pm25_ug_m3, pm10_ug_m3, o3_ug_m3, so2_ug_m3, source_date)
@@ -639,6 +698,39 @@ if (aqCount === 0) {
   covMetaStmt.run('security', 431, 8132, 23055, 36994, 0.0, 505990.0, 5.3, '2026-11-30');
   covMetaStmt.run('airQuality', 3241, 8132, 24000, 36994, 0.0, 505990.0, 41.2, '2026-11-30');
   db.exec('COMMIT;');
+}
+
+// 9d. Vector PMTiles Parity (census_tracts, floods, noise)
+function tryRunCmd(cmd, args, label) {
+  try {
+    execFileSync(cmd, args, { stdio: 'inherit', timeout: 600000 });
+    return true;
+  } catch (err) {
+    console.warn(`⚠️ [OpenBarrio] ${label} skipped/failed (${err?.message || err}).`);
+    return false;
+  }
+}
+
+const localFloodsPmtiles = path.resolve(process.cwd(), 'data/floods.pmtiles');
+const sncziSeedPath = path.resolve(process.cwd(), 'data/miteco_snczi_seed.json');
+if (!fs.existsSync(localFloodsPmtiles) && fs.existsSync(sncziSeedPath)) {
+  console.log('🌊 Building local floods.pmtiles from MITECO SNCZI seed...');
+  tryRunCmd('tippecanoe', ['-o', localFloodsPmtiles, '-l', 'snczi_floods', '-z', '14', '-Z', '6', '--drop-densest-as-needed', '--force', sncziSeedPath], 'floods.pmtiles');
+}
+
+const localNoisePmtiles = path.resolve(process.cwd(), 'data/noise.pmtiles');
+const sicaSeedPath = path.resolve(process.cwd(), 'data/miteco_sica_seed.json');
+if (!fs.existsSync(localNoisePmtiles) && fs.existsSync(sicaSeedPath)) {
+  console.log('🔊 Building local noise.pmtiles from MITECO SICA seed...');
+  tryRunCmd('tippecanoe', ['-o', localNoisePmtiles, '-l', 'sica_noise', '-z', '14', '-Z', '6', '--drop-densest-as-needed', '--force', sicaSeedPath], 'noise.pmtiles');
+}
+
+const localCensusPmtiles = path.resolve(process.cwd(), 'data/census_tracts.pmtiles');
+if (!fs.existsSync(localCensusPmtiles)) {
+  console.log('🗺️ Syncing official INE/IGN census tract boundaries (census_tracts.pmtiles)...');
+  const etlDataDir = path.resolve(process.cwd(), 'packages/etl/data');
+  tryRunCmd('python3', ['-c', `import sys; sys.path.insert(0, '${path.resolve(process.cwd(), 'packages/etl/src')}'); from download_datasets import download_cartography; download_cartography('${etlDataDir}')`], 'INE cartography download');
+  tryRunEtl('packages/etl/src/process_ign_boundaries.py', ['--db', DB_PATH, '--output-pmtiles', localCensusPmtiles]);
 }
 
 const finalRow = db.prepare('SELECT count(*) as total FROM census_tract_income').get();

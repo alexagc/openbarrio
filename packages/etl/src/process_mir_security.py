@@ -28,6 +28,61 @@ SPAIN_TOTAL_MUNIS = 8_132
 SPAIN_TOTAL_TRACTS = 36_994
 SPAIN_TOTAL_KM2 = 505_990.0
 
+PROVINCE_NAME_TO_CODE: dict[str, str] = {
+    "Araba/Álava": "01",
+    "Albacete": "02",
+    "Alicante/Alacant": "03",
+    "Almería": "04",
+    "Ávila": "05",
+    "Badajoz": "06",
+    "Balears (Illes)": "07",
+    "Barcelona": "08",
+    "Burgos": "09",
+    "Cáceres": "10",
+    "Cádiz": "11",
+    "Castellón/Castelló": "12",
+    "Ciudad Real": "13",
+    "Córdoba": "14",
+    "Coruña (A)": "15",
+    "Cuenca": "16",
+    "Girona": "17",
+    "Granada": "18",
+    "Guadalajara": "19",
+    "Gipuzkoa": "20",
+    "Huelva": "21",
+    "Huesca": "22",
+    "Jaén": "23",
+    "León": "24",
+    "Lleida": "25",
+    "Rioja (La)": "26",
+    "Lugo": "27",
+    "Madrid": "28",
+    "Málaga": "29",
+    "Murcia": "30",
+    "Navarra": "31",
+    "Ourense": "32",
+    "Asturias": "33",
+    "Palencia": "34",
+    "Palmas (Las)": "35",
+    "Pontevedra": "36",
+    "Salamanca": "37",
+    "Santa Cruz de Tenerife": "38",
+    "Cantabria": "39",
+    "Segovia": "40",
+    "Sevilla": "41",
+    "Soria": "42",
+    "Tarragona": "43",
+    "Teruel": "44",
+    "Toledo": "45",
+    "Valencia/València": "46",
+    "Valladolid": "47",
+    "Bizkaia": "48",
+    "Zamora": "49",
+    "Zaragoza": "50",
+    "Ceuta": "51",
+    "Melilla": "52",
+}
+
 SAMPLE_MUNI_SECURITY = [
     ("28079", "Madrid", "28", "Madrid", "Comunidad de Madrid", 3_416_771, "2026-Q2 (Jan-Jun)", 31.4, 24.8, 0.72, -1.8, 29.2, 25.6),
     ("08019", "Barcelona", "08", "Barcelona", "Cataluña", 1_702_547, "2026-Q2 (Jan-Jun)", 44.2, 37.6, 1.05, -3.1, 32.1, 25.6),
@@ -172,10 +227,15 @@ def process_mir_security(output_dir: Path, use_sample: bool = False) -> dict[str
             )
 
         for geo, pvals in parsed_prov.items():
-            m = re.match(r"^(\d{2})\s+(.+)$", geo)
-            if not m or pvals.get("total") is None:
+            if pvals.get("total") is None:
                 continue
-            pcode, pname = m.group(1), m.group(2).strip()
+            m = re.match(r"^(\d{2})\s+(.+)$", geo)
+            if m:
+                pcode, pname = m.group(1), m.group(2).strip()
+            elif geo in PROVINCE_NAME_TO_CODE:
+                pcode, pname = PROVINCE_NAME_TO_CODE[geo], geo
+            else:
+                continue
             rem_tot = max(0.0, float(pvals["total"] or 0.0) - prov_sum_total.get(pcode, 0.0))
             rem_conv = max(0.0, float(pvals["conv"] or 0.0) - prov_sum_conv.get(pcode, 0.0))
             rem_burg = max(0.0, float(pvals["burglary"] or 0.0) - prov_sum_burg.get(pcode, 0.0))
