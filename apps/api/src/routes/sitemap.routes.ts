@@ -143,6 +143,15 @@ export function createSitemapRoutes(
         priority: '0.9',
         changefreq: 'weekly',
       },
+      {
+        es: `${baseUrl}/observatorio`,
+        en: `${baseUrl}/observatory`,
+        ca: `${baseUrl}/observatori`,
+        gl: `${baseUrl}/gl/observatorio`,
+        eu: `${baseUrl}/behatokia`,
+        priority: '0.9',
+        changefreq: 'weekly',
+      },
     ];
 
     const { items: municipalities } = await municipalityProvider.listMunicipalities({ limit: 100 });

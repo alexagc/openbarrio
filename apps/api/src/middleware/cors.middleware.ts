@@ -51,7 +51,15 @@ export function isAllowedOrigin(origin: string, additionalOrigins: string[] = []
  * authorized browser extensions, and local dev environments.
  */
 export function strictCorsMiddleware(options: CorsOptions = {}): MiddlewareHandler {
-  return cors({
+  const publicWidgetCors = cors({
+    origin: '*',
+    allowMethods: ['GET', 'HEAD', 'OPTIONS'],
+    allowHeaders: ['Content-Type', 'Accept'],
+    exposeHeaders: ['Content-Type', 'X-OpenBarrio-Cache'],
+    maxAge: 86400,
+  });
+
+  const restrictedCors = cors({
     origin: (origin, c) => {
       if (!origin) {
         return null;
@@ -91,4 +99,15 @@ export function strictCorsMiddleware(options: CorsOptions = {}): MiddlewareHandl
     ],
     maxAge: 86400,
   });
+
+  return async (c, next) => {
+    const path = c.req.path;
+    if (
+      (path.startsWith('/api/v1/verified-cards/') || path.startsWith('/api/v1/widget/')) &&
+      (c.req.method === 'GET' || c.req.method === 'HEAD' || c.req.method === 'OPTIONS')
+    ) {
+      return publicWidgetCors(c, next);
+    }
+    return restrictedCors(c, next);
+  };
 }

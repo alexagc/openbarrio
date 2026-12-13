@@ -21,8 +21,12 @@ import {
   VutEvaluationDTO,
   MunicipalitySummaryDTO,
   MunicipalityDetailDTO,
+  MunicipalObservatoryRecord,
+  CopilotLanguage,
+  DossierFact,
   LayerResult,
 } from '@openbarrio/core';
+import type { CloudflareEnv } from '../types/env.js';
 
 export interface ICatastroProvider {
   /**
@@ -272,4 +276,31 @@ export interface ISecurityProvider {
     municipalityCode?: string,
     provinceCode?: string
   ): Promise<LayerResult<MunicipalSecurityData>>;
+}
+
+export interface IObservatoryProvider {
+  listMunicipalities(params?: {
+    q?: string;
+    province?: string;
+    stressedOnly?: boolean;
+    page?: number;
+    limit?: number;
+  }): Promise<{ items: MunicipalObservatoryRecord[]; total: number; page: number; limit: number }>;
+
+  getByMunicipalityCode(code: string): Promise<MunicipalObservatoryRecord | null>;
+
+  exportAll(params?: {
+    q?: string;
+    province?: string;
+    stressedOnly?: boolean;
+  }): Promise<MunicipalObservatoryRecord[]>;
+}
+
+export interface ICopilotProvider {
+  generateExplanation(input: {
+    question: string;
+    facts: DossierFact[];
+    lang: CopilotLanguage;
+    env?: CloudflareEnv;
+  }): Promise<{ rawText: string; model: string }>;
 }
